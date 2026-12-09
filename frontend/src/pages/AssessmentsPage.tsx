@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download, Radar, ScanSearch, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Pagination } from '../components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/StateViews'
@@ -23,6 +23,12 @@ const FINDING_STATUSES: FindingStatus[] = [
   'false_positive',
 ]
 
+const INPUT_CLASS =
+  'w-full rounded-xl border border-white/10 bg-[#0B0D11] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#8CEB34]/60 focus:outline-none transition-colors'
+
+const SELECT_CLASS =
+  'rounded-xl border border-white/10 bg-[#0B0D11] px-3 py-2 text-xs text-zinc-100 focus:border-[#8CEB34]/60 focus:outline-none transition-colors'
+
 export function AssessmentsPage() {
   const { demoMode } = useAppMode()
   const { pushToast } = useToast()
@@ -45,6 +51,7 @@ export function AssessmentsPage() {
   const [devices, setDevices] = useState<Device[]>([])
   const [assessments, setAssessments] = useState<Assessment[]>([])
   const [selectedAssessment, setSelectedAssessment] = useState<Assessment | null>(null)
+  const [loadingDetail, setLoadingDetail] = useState(false)
   const [selectedImportIps, setSelectedImportIps] = useState<string[]>([])
   const [importing, setImporting] = useState(false)
 
@@ -61,6 +68,8 @@ export function AssessmentsPage() {
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const hasAutoSelectedRef = useRef(false)
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -81,7 +90,8 @@ export function AssessmentsPage() {
       setFindings(findingsRes.data)
       setFindingsMeta(findingsRes.meta)
 
-      if (assessmentsRes.data.length > 0 && !selectedAssessment) {
+      if (assessmentsRes.data.length > 0 && !hasAutoSelectedRef.current) {
+        hasAutoSelectedRef.current = true
         const detail = await apiClient.getAssessment(assessmentsRes.data[0].id)
         setSelectedAssessment(detail)
       }
@@ -90,13 +100,15 @@ export function AssessmentsPage() {
     } finally {
       setLoading(false)
     }
-  }, [findingSeverityFilter, findingStatusFilter, findingsPage, selectedAssessment])
+  }, [findingSeverityFilter, findingStatusFilter, findingsPage])
 
   useEffect(() => {
     void loadData()
   }, [loadData])
 
   const handleSelectAssessment = async (id: number) => {
+    hasAutoSelectedRef.current = true
+    setLoadingDetail(true)
     try {
       const detail = await apiClient.getAssessment(id)
       setSelectedAssessment(detail)
@@ -107,6 +119,8 @@ export function AssessmentsPage() {
         title: 'Failed to load assessment details',
         description: extractErrorMessage(err),
       })
+    } finally {
+      setLoadingDetail(false)
     }
   }
 
@@ -119,6 +133,7 @@ export function AssessmentsPage() {
         target_cidr: discoveryCidr.trim(),
         timeout_seconds: discoveryTimeout,
       })
+      hasAutoSelectedRef.current = true
       setSelectedAssessment(created)
       setSelectedImportIps(
         (created.discovered_hosts || [])
@@ -165,6 +180,7 @@ export function AssessmentsPage() {
         ports,
         timeout_seconds: scanTimeout,
       })
+      hasAutoSelectedRef.current = true
       setSelectedAssessment(created)
       pushToast({
         variant: 'success',
@@ -235,14 +251,16 @@ export function AssessmentsPage() {
       {/* Scope Safety Banner */}
       <div
         role="note"
-        className="flex items-start gap-3 rounded-xl border border-cyan-500/40 bg-cyan-950/30 p-4"
+        className="flex items-start gap-3.5 rounded-2xl border border-[#8CEB34]/25 bg-[#12151B] p-4"
       >
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#8CEB34]/30 bg-[#8CEB34]/10 text-[#8CEB34]">
+          <ShieldCheck className="h-4 w-4" />
+        </div>
         <div className="space-y-1 text-xs">
-          <p className="font-semibold text-cyan-200">
+          <p className="font-semibold text-[#9EF24B]">
             Authorized Scope Safety Guard Active — Non-Offensive Observational Assessment Only
           </p>
-          <p className="text-slate-300">
+          <p className="leading-relaxed text-zinc-300">
             All discovery and port assessments are validated server-side against your active
             allowlisted scopes ({demoMode ? 'RFC 5737 Demo Lab' : 'RFC 1918 / Loopback Lab'}).
             Public IPs and unallowlisted ranges are blocked with HTTP 403 and logged to Audit Logs.
@@ -255,7 +273,7 @@ export function AssessmentsPage() {
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-xs text-rose-200"
+          className="rounded-2xl border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-xs text-rose-200"
         >
           {formError}
         </div>
@@ -265,17 +283,19 @@ export function AssessmentsPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <form
           onSubmit={(e) => void handleRunDiscovery(e)}
-          className="rounded-xl border border-[#334155] bg-[#1E293B] p-5 space-y-4"
+          className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5"
         >
-          <div className="flex items-center gap-2">
-            <Radar className="h-4 w-4 text-cyan-400" />
-            <h2 className="text-sm font-semibold text-slate-100">Authorized Host Discovery</h2>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#8CEB34]/25 bg-[#8CEB34]/10 text-[#8CEB34]">
+              <Radar className="h-4 w-4" />
+            </div>
+            <h2 className="text-sm font-semibold text-white">Authorized Host Discovery</h2>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label
                 htmlFor="discovery-cidr"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-zinc-300"
               >
                 Target CIDR
               </label>
@@ -286,13 +306,13 @@ export function AssessmentsPage() {
                 value={discoveryCidr}
                 onChange={(e) => setDiscoveryCidr(e.target.value)}
                 placeholder="192.0.2.0/26"
-                className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                className={`tabular-mono ${INPUT_CLASS}`}
               />
             </div>
             <div>
               <label
                 htmlFor="discovery-timeout"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-zinc-300"
               >
                 Timeout (s)
               </label>
@@ -303,14 +323,14 @@ export function AssessmentsPage() {
                 max={60}
                 value={discoveryTimeout}
                 onChange={(e) => setDiscoveryTimeout(Number(e.target.value))}
-                className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                className={`tabular-mono ${INPUT_CLASS}`}
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={runningDiscovery}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-[#8CEB34] px-4 py-2 text-xs font-semibold text-[#060709] transition-colors hover:bg-[#9EF24B] disabled:opacity-50"
           >
             <Radar className="h-3.5 w-3.5" />
             {runningDiscovery ? 'Discovering Hosts...' : 'Run Authorized Discovery'}
@@ -319,18 +339,20 @@ export function AssessmentsPage() {
 
         <form
           onSubmit={(e) => void handleRunPortScan(e)}
-          className="rounded-xl border border-[#334155] bg-[#1E293B] p-5 space-y-4"
+          className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5"
         >
-          <div className="flex items-center gap-2">
-            <ScanSearch className="h-4 w-4 text-blue-400" />
-            <h2 className="text-sm font-semibold text-slate-100">Authorized Port Assessment</h2>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#0B0D11] text-zinc-200">
+              <ScanSearch className="h-4 w-4" />
+            </div>
+            <h2 className="text-sm font-semibold text-white">Authorized Port Assessment</h2>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="scan-target"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-zinc-300"
               >
                 Target IP / CIDR *
               </label>
@@ -341,13 +363,13 @@ export function AssessmentsPage() {
                 value={scanTarget}
                 onChange={(e) => setScanTarget(e.target.value)}
                 placeholder="192.0.2.10"
-                className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                className={`tabular-mono ${INPUT_CLASS}`}
               />
             </div>
             <div>
               <label
                 htmlFor="scan-device"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-zinc-300"
               >
                 Link Inventory Device (optional)
               </label>
@@ -360,7 +382,7 @@ export function AssessmentsPage() {
                   const match = devices.find((d) => String(d.id) === id)
                   if (match) setScanTarget(match.ip_address)
                 }}
-                className="w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                className={`w-full ${SELECT_CLASS}`}
               >
                 <option value="">None</option>
                 {devices.map((d) => (
@@ -373,7 +395,7 @@ export function AssessmentsPage() {
             <div>
               <label
                 htmlFor="scan-profile"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-zinc-300"
               >
                 Scan Profile
               </label>
@@ -381,7 +403,7 @@ export function AssessmentsPage() {
                 id="scan-profile"
                 value={scanProfile}
                 onChange={(e) => setScanProfile(e.target.value as ScanProfile)}
-                className="w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                className={`w-full ${SELECT_CLASS}`}
               >
                 <option value="top_ports">Top Ports</option>
                 <option value="common_web">Common Web</option>
@@ -391,7 +413,7 @@ export function AssessmentsPage() {
             <div>
               <label
                 htmlFor="scan-timeout"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-zinc-300"
               >
                 Timeout (s)
               </label>
@@ -402,7 +424,7 @@ export function AssessmentsPage() {
                 max={120}
                 value={scanTimeout}
                 onChange={(e) => setScanTimeout(Number(e.target.value))}
-                className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                className={`tabular-mono ${INPUT_CLASS}`}
               />
             </div>
           </div>
@@ -411,7 +433,7 @@ export function AssessmentsPage() {
             <div>
               <label
                 htmlFor="custom-ports"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-zinc-300"
               >
                 Custom Ports (comma-separated)
               </label>
@@ -421,7 +443,7 @@ export function AssessmentsPage() {
                 value={customPortsText}
                 onChange={(e) => setCustomPortsText(e.target.value)}
                 placeholder="22,80,443,5432"
-                className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100 focus:border-blue-500 focus:outline-none"
+                className={`tabular-mono ${INPUT_CLASS}`}
               />
             </div>
           )}
@@ -429,7 +451,7 @@ export function AssessmentsPage() {
           <button
             type="submit"
             disabled={runningScan}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#090B0E] transition-colors hover:bg-zinc-200 disabled:opacity-50"
           >
             <ScanSearch className="h-3.5 w-3.5" />
             {runningScan ? 'Scanning Ports...' : 'Run Port Assessment'}
@@ -445,15 +467,15 @@ export function AssessmentsPage() {
         <>
           {/* Assessment History + Selected Detail */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
-            <div className="xl:col-span-2 rounded-xl border border-[#334155] bg-[#1E293B] p-5">
-              <h2 className="mb-3 text-sm font-semibold text-slate-100">Assessment History</h2>
+            <div className="rounded-2xl border border-white/[0.08] bg-[#12151B] p-5 xl:col-span-2">
+              <h2 className="mb-3 text-sm font-semibold text-white">Assessment History</h2>
               {assessments.length === 0 ? (
                 <EmptyState
                   title="No assessments yet"
                   description="Run host discovery or port assessment to populate history."
                 />
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {assessments.map((item) => {
                     const active = selectedAssessment?.id === item.id
                     return (
@@ -461,26 +483,26 @@ export function AssessmentsPage() {
                         key={item.id}
                         type="button"
                         onClick={() => void handleSelectAssessment(item.id)}
-                        className={`w-full rounded-lg border p-3 text-left transition-colors ${
+                        className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
                           active
-                            ? 'border-blue-500/50 bg-blue-600/15'
-                            : 'border-[#334155] bg-[#111827] hover:bg-slate-800/70'
+                            ? 'border-[#8CEB34]/50 bg-[#8CEB34]/[0.08]'
+                            : 'border-white/[0.08] bg-[#0B0D11] hover:border-white/20 hover:bg-white/[0.03]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="tabular-mono text-xs font-semibold text-slate-100">
+                          <span className="tabular-mono text-xs font-semibold text-white">
                             {item.target_spec}
                           </span>
                           <StatusBadge value={item.status} />
                         </div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-zinc-400">
                           <span>
-                            Engine: <strong className="text-cyan-300">{item.engine}</strong>
+                            Engine: <strong className="text-[#8CEB34]">{item.engine}</strong>
                           </span>
                           <span>Ports: {item.open_ports_count}</span>
                           <span>Findings: {item.findings_count}</span>
                         </div>
-                        <p className="tabular-mono mt-1 text-[10px] text-slate-500">
+                        <p className="tabular-mono mt-1 text-[10px] text-zinc-500">
                           {formatTimestamp(item.created_at)}
                         </p>
                       </button>
@@ -490,13 +512,20 @@ export function AssessmentsPage() {
               )}
             </div>
 
-            <div className="xl:col-span-3 rounded-xl border border-[#334155] bg-[#1E293B] p-5 space-y-4">
+            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5 xl:col-span-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-slate-100">
-                  Assessment Details &amp; Observations
-                </h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold text-white">
+                    Assessment Details &amp; Observations
+                  </h2>
+                  {loadingDetail && (
+                    <span className="rounded-full border border-white/10 bg-[#0B0D11] px-2 py-0.5 text-[10px] text-zinc-400">
+                      Syncing...
+                    </span>
+                  )}
+                </div>
                 {selectedAssessment && (
-                  <span className="rounded-md border border-[#334155] bg-[#111827] px-2.5 py-1 text-[11px] text-cyan-300">
+                  <span className="rounded-full border border-[#8CEB34]/30 bg-[#8CEB34]/10 px-3 py-1 text-[11px] font-medium text-[#9EF24B]">
                     Engine: {selectedAssessment.engine}
                   </span>
                 )}
@@ -510,7 +539,7 @@ export function AssessmentsPage() {
               ) : (
                 <>
                   {selectedAssessment.limitations_note && (
-                    <div className="rounded-lg border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200">
+                    <div className="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200">
                       <strong>Engine Limitations Note:</strong> {selectedAssessment.limitations_note}
                     </div>
                   )}
@@ -518,16 +547,16 @@ export function AssessmentsPage() {
                   {/* Discovered Hosts selective import */}
                   {selectedAssessment.discovered_hosts &&
                     selectedAssessment.discovered_hosts.length > 0 && (
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                      <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#0B0D11] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-300">
                             Discovered Hosts ({selectedAssessment.discovered_hosts.length})
                           </h3>
                           <button
                             type="button"
                             disabled={importing || selectedImportIps.length === 0}
                             onClick={() => void handleImportSelected()}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-40"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#8CEB34] px-3.5 py-1.5 text-xs font-semibold text-[#060709] transition-colors hover:bg-[#9EF24B] disabled:opacity-40"
                           >
                             <Download className="h-3.5 w-3.5" />
                             {importing
@@ -538,7 +567,7 @@ export function AssessmentsPage() {
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
                             <thead>
-                              <tr className="border-b border-[#334155] text-slate-400">
+                              <tr className="border-b border-white/[0.08] text-zinc-400">
                                 <th className="pb-2 font-medium">Select</th>
                                 <th className="pb-2 font-medium">IP Address</th>
                                 <th className="pb-2 font-medium">Hostname</th>
@@ -546,11 +575,11 @@ export function AssessmentsPage() {
                                 <th className="pb-2 font-medium">Inventory</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#334155]/70">
+                            <tbody className="divide-y divide-white/[0.06]">
                               {selectedAssessment.discovered_hosts.map((host) => {
                                 const checked = selectedImportIps.includes(host.ip_address)
                                 return (
-                                  <tr key={host.ip_address}>
+                                  <tr key={host.ip_address} className="hover:bg-white/[0.02]">
                                     <td className="py-2 pr-3">
                                       <input
                                         type="checkbox"
@@ -569,23 +598,25 @@ export function AssessmentsPage() {
                                           }
                                         }}
                                         aria-label={`Select host ${host.ip_address}`}
-                                        className="h-4 w-4 rounded border-slate-600 bg-[#0B1120]"
+                                        className="h-4 w-4 rounded border-white/20 bg-[#12151B] accent-[#8CEB34]"
                                       />
                                     </td>
-                                    <td className="tabular-mono py-2 pr-3 text-slate-100">
+                                    <td className="tabular-mono py-2 pr-3 text-white">
                                       {host.ip_address}
                                     </td>
-                                    <td className="tabular-mono py-2 pr-3 text-slate-300">
+                                    <td className="tabular-mono py-2 pr-3 text-zinc-300">
                                       {host.hostname ?? '—'}
                                     </td>
-                                    <td className="tabular-mono py-2 pr-3 text-slate-300">
+                                    <td className="tabular-mono py-2 pr-3 text-zinc-300">
                                       {formatMetricNumber(host.latency_ms, ' ms')}
                                     </td>
                                     <td className="py-2">
                                       {host.already_in_inventory ? (
-                                        <span className="text-emerald-400">In Inventory</span>
+                                        <span className="font-medium text-[#8CEB34]">
+                                          In Inventory
+                                        </span>
                                       ) : (
-                                        <span className="text-slate-400">New Host</span>
+                                        <span className="text-zinc-400">New Host</span>
                                       )}
                                     </td>
                                   </tr>
@@ -598,19 +629,19 @@ export function AssessmentsPage() {
                     )}
 
                   {/* Port Observations */}
-                  <div className="space-y-2">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                  <div className="space-y-2.5 rounded-xl border border-white/[0.08] bg-[#0B0D11] p-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-300">
                       Port Observations ({selectedAssessment.results?.length ?? 0})
                     </h3>
                     {!selectedAssessment.results || selectedAssessment.results.length === 0 ? (
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-zinc-400">
                         No open port observations recorded for this assessment.
                       </p>
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                           <thead>
-                            <tr className="border-b border-[#334155] text-slate-400">
+                            <tr className="border-b border-white/[0.08] text-zinc-400">
                               <th className="pb-2 font-medium">IP Address</th>
                               <th className="pb-2 font-medium">Port / Proto</th>
                               <th className="pb-2 font-medium">State</th>
@@ -618,22 +649,22 @@ export function AssessmentsPage() {
                               <th className="pb-2 font-medium">Banner / Version</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#334155]/70">
+                          <tbody className="divide-y divide-white/[0.06]">
                             {selectedAssessment.results.map((obs) => (
-                              <tr key={obs.id}>
-                                <td className="tabular-mono py-2 pr-3 text-slate-100">
+                              <tr key={obs.id} className="hover:bg-white/[0.02]">
+                                <td className="tabular-mono py-2 pr-3 text-white">
                                   {obs.host_ip ?? obs.ip_address ?? '—'}
                                 </td>
-                                <td className="tabular-mono py-2 pr-3 text-cyan-300">
+                                <td className="tabular-mono py-2 pr-3 font-medium text-[#8CEB34]">
                                   {obs.port ?? '—'}/{obs.protocol}
                                 </td>
                                 <td className="py-2 pr-3">
                                   <StatusBadge value={obs.state} />
                                 </td>
-                                <td className="py-2 pr-3 text-slate-200">
+                                <td className="py-2 pr-3 text-zinc-200">
                                   {obs.service_name ?? 'unknown'}
                                 </td>
-                                <td className="tabular-mono py-2 text-slate-400">
+                                <td className="tabular-mono py-2 text-zinc-400">
                                   {obs.banner || obs.service_version || obs.version || obs.product || '—'}
                                 </td>
                               </tr>
@@ -649,11 +680,11 @@ export function AssessmentsPage() {
           </div>
 
           {/* Security Findings Table */}
-          <section className="rounded-xl border border-[#334155] bg-[#1E293B] p-5 space-y-4">
+          <section className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-amber-400" />
-                <h2 className="text-sm font-semibold text-slate-100">Security Findings</h2>
+                <h2 className="text-sm font-semibold text-white">Security Findings</h2>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -664,7 +695,7 @@ export function AssessmentsPage() {
                     setFindingsPage(1)
                   }}
                   aria-label="Filter findings by severity"
-                  className="rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-1.5 text-xs text-slate-100"
+                  className={SELECT_CLASS}
                 >
                   <option value="">All Severities</option>
                   <option value="critical">Critical</option>
@@ -681,7 +712,7 @@ export function AssessmentsPage() {
                     setFindingsPage(1)
                   }}
                   aria-label="Filter findings by status"
-                  className="rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-1.5 text-xs text-slate-100"
+                  className={SELECT_CLASS}
                 >
                   <option value="">All Statuses</option>
                   {FINDING_STATUSES.map((s) => (
@@ -704,21 +735,21 @@ export function AssessmentsPage() {
                   {findings.map((finding) => (
                     <div
                       key={finding.id}
-                      className="rounded-lg border border-[#334155] bg-[#111827] p-4 space-y-2"
+                      className="space-y-3 rounded-xl border border-white/[0.08] bg-[#0B0D11] p-4 transition-colors hover:border-white/20"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <StatusBadge value={finding.severity} kind="severity" />
                             <StatusBadge value={finding.status} />
                             {(finding.host_ip || finding.ip_address) && (
-                              <span className="tabular-mono text-xs text-cyan-300">
+                              <span className="tabular-mono text-xs font-medium text-[#8CEB34]">
                                 {finding.host_ip ?? finding.ip_address}
                                 {finding.port ? `:${finding.port}` : ''}
                               </span>
                             )}
                           </div>
-                          <h3 className="text-sm font-semibold text-slate-100">{finding.title}</h3>
+                          <h3 className="text-sm font-semibold text-white">{finding.title}</h3>
                         </div>
 
                         <select
@@ -730,7 +761,7 @@ export function AssessmentsPage() {
                             )
                           }
                           aria-label={`Update status for ${finding.title}`}
-                          className="rounded-lg border border-[#334155] bg-[#0B1120] px-2.5 py-1.5 text-xs text-slate-100"
+                          className="rounded-xl border border-white/10 bg-[#12151B] px-2.5 py-1.5 text-xs text-zinc-100 focus:border-[#8CEB34]/60 focus:outline-none"
                         >
                           {FINDING_STATUSES.map((s) => (
                             <option key={s} value={s}>
@@ -741,31 +772,31 @@ export function AssessmentsPage() {
                       </div>
 
                       {finding.description && (
-                        <p className="text-xs text-slate-300">{finding.description}</p>
+                        <p className="text-xs text-zinc-300">{finding.description}</p>
                       )}
 
                       <div className="grid grid-cols-1 gap-3 pt-1 text-xs md:grid-cols-3">
-                        <div className="rounded border border-[#334155]/70 bg-[#0B1120] p-2.5">
-                          <p className="text-[11px] font-semibold uppercase text-slate-400">
+                        <div className="rounded-xl border border-white/[0.06] bg-[#12151B] p-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
                             Evidence
                           </p>
-                          <p className="tabular-mono mt-1 text-slate-200">
+                          <p className="tabular-mono mt-1 text-zinc-200">
                             {finding.evidence ?? 'N/A'}
                           </p>
                         </div>
-                        <div className="rounded border border-[#334155]/70 bg-[#0B1120] p-2.5">
-                          <p className="text-[11px] font-semibold uppercase text-slate-400">
+                        <div className="rounded-xl border border-white/[0.06] bg-[#12151B] p-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
                             Classification Reason
                           </p>
-                          <p className="mt-1 text-slate-200">
+                          <p className="mt-1 text-zinc-200">
                             {finding.classification_reason ?? 'N/A'}
                           </p>
                         </div>
-                        <div className="rounded border border-[#334155]/70 bg-[#0B1120] p-2.5">
-                          <p className="text-[11px] font-semibold uppercase text-slate-400">
+                        <div className="rounded-xl border border-white/[0.06] bg-[#12151B] p-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
                             Remediation
                           </p>
-                          <p className="mt-1 text-slate-200">{finding.remediation ?? 'N/A'}</p>
+                          <p className="mt-1 text-zinc-200">{finding.remediation ?? 'N/A'}</p>
                         </div>
                       </div>
                     </div>

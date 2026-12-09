@@ -58,13 +58,13 @@ export function ReportsPage() {
   return (
     <div className="space-y-6">
       {/* Controls (Hidden in Print) */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#334155] bg-[#1E293B] p-4">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#12151B] p-4">
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value as TimeRangeKey)}
             aria-label="Report monitoring period"
-            className="rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+            className="rounded-xl border border-white/10 bg-[#0B0D11] px-3 py-2 text-xs text-zinc-100 focus:border-[#8CEB34]/60 focus:outline-none"
           >
             <option value="1h">Last 1 Hour</option>
             <option value="6h">Last 6 Hours</option>
@@ -76,7 +76,7 @@ export function ReportsPage() {
           <button
             type="button"
             onClick={() => void loadReport()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#111827] px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#161A21] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/10"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh Report
@@ -93,7 +93,7 @@ export function ReportsPage() {
                 end_time: bounds.end_time,
               })}
               download={`netguard-${btn.type}.csv`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#161A21] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/10"
             >
               <Download className="h-3.5 w-3.5" />
               {btn.label}
@@ -103,7 +103,7 @@ export function ReportsPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#8CEB34] px-4 py-2 text-xs font-semibold text-[#060709] transition-colors hover:bg-[#9EF24B]"
           >
             <Printer className="h-3.5 w-3.5" />
             Print / Save PDF
@@ -124,40 +124,40 @@ export function ReportsPage() {
       ) : (
         <article className="space-y-6">
           {/* 1. Report Header & Monitoring Period */}
-          <section className="print-surface print-break-avoid rounded-xl border border-[#334155] bg-[#1E293B] p-6">
+          <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+                <p className="print-text-dark text-xs font-semibold uppercase tracking-wider text-[#8CEB34]">
                   1. Executive Report Header &amp; Monitoring Period
                 </p>
                 <h2 className="print-text-dark mt-1 text-xl font-bold text-white">
                   {report.title}
                 </h2>
-                <p className="print-text-muted tabular-mono mt-1 text-xs text-slate-400">
+                <p className="print-text-muted tabular-mono mt-1 text-xs text-zinc-400">
                   Generated: {formatTimestamp(report.generated_at)}
                 </p>
               </div>
-              <span className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-3 py-1 text-xs font-bold text-cyan-300">
+              <span className="print-text-dark rounded-full border border-[#8CEB34]/35 bg-[#8CEB34]/10 px-3 py-1 text-xs font-bold text-[#9EF24B]">
                 {report.demo_mode ? 'DEMO DATA MODE (RFC 5737)' : 'AUTHORIZED LAB MODE'}
               </span>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-              <div className="rounded-lg border border-[#334155] bg-[#111827] p-3 print-surface">
-                <p className="text-slate-400 print-text-muted">Period Start</p>
-                <p className="tabular-mono mt-1 font-medium text-slate-100 print-text-dark">
+              <div className="print-surface rounded-xl border border-white/[0.08] bg-[#0B0D11] p-3.5">
+                <p className="print-text-muted text-zinc-400">Period Start</p>
+                <p className="print-text-dark tabular-mono mt-1 font-medium text-white">
                   {formatTimestamp(report.monitoring_period?.start_time)}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#334155] bg-[#111827] p-3 print-surface">
-                <p className="text-slate-400 print-text-muted">Period End</p>
-                <p className="tabular-mono mt-1 font-medium text-slate-100 print-text-dark">
+              <div className="print-surface rounded-xl border border-white/[0.08] bg-[#0B0D11] p-3.5">
+                <p className="print-text-muted text-zinc-400">Period End</p>
+                <p className="print-text-dark tabular-mono mt-1 font-medium text-white">
                   {formatTimestamp(report.monitoring_period?.end_time)}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#334155] bg-[#111827] p-3 print-surface">
-                <p className="text-slate-400 print-text-muted">Scope Mode</p>
-                <p className="mt-1 font-medium text-slate-100 print-text-dark">
+              <div className="print-surface rounded-xl border border-white/[0.08] bg-[#0B0D11] p-3.5">
+                <p className="print-text-muted text-zinc-400">Scope Mode</p>
+                <p className="print-text-dark mt-1 font-medium text-white">
                   {report.demo_mode ? 'Simulated RFC 5737 Lab' : 'Authorized Private Lab'}
                 </p>
               </div>
@@ -165,40 +165,42 @@ export function ReportsPage() {
           </section>
 
           {/* 2. Authorized Scopes */}
-          <section className="print-surface print-break-avoid rounded-xl border border-[#334155] bg-[#1E293B] p-6">
-            <h3 className="text-sm font-semibold text-cyan-400">2. Authorized Scopes</h3>
+          <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-6">
+            <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
+              2. Authorized Scopes
+            </h3>
             {report.authorized_scopes.length === 0 ? (
-              <p className="mt-2 text-xs text-slate-400 print-text-muted">
+              <p className="print-text-muted mt-2 text-xs text-zinc-400">
                 No authorized scopes registered.
               </p>
             ) : (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#334155] text-slate-400 print-text-muted">
-                      <th className="pb-2 font-medium">Name</th>
-                      <th className="pb-2 font-medium">CIDR</th>
-                      <th className="pb-2 font-medium">Max Hosts</th>
-                      <th className="pb-2 font-medium">Mode</th>
-                      <th className="pb-2 font-medium">Active</th>
+                    <tr className="print-text-muted border-b border-white/[0.08] text-zinc-400">
+                      <th className="pb-2.5 font-medium">Name</th>
+                      <th className="pb-2.5 font-medium">CIDR</th>
+                      <th className="pb-2.5 font-medium">Max Hosts</th>
+                      <th className="pb-2.5 font-medium">Mode</th>
+                      <th className="pb-2.5 font-medium">Active</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#334155]/70">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {report.authorized_scopes.map((scope, idx) => (
                       <tr key={scope.id ?? idx}>
-                        <td className="py-2 pr-3 font-medium text-slate-100 print-text-dark">
+                        <td className="print-text-dark py-2 pr-3 font-medium text-white">
                           {scope.name ?? 'Scope'}
                         </td>
-                        <td className="tabular-mono py-2 pr-3 text-cyan-300 print-text-dark">
+                        <td className="print-text-dark tabular-mono py-2 pr-3 text-[#8CEB34]">
                           {scope.cidr ?? 'N/A'}
                         </td>
-                        <td className="tabular-mono py-2 pr-3 text-slate-300 print-text-dark">
+                        <td className="print-text-dark tabular-mono py-2 pr-3 text-zinc-300">
                           {scope.max_hosts ?? 'N/A'}
                         </td>
-                        <td className="py-2 pr-3 text-slate-300 print-text-dark">
+                        <td className="print-text-dark py-2 pr-3 text-zinc-300">
                           {scope.is_demo_scope ? 'RFC 5737 Demo' : 'Authorized Lab'}
                         </td>
-                        <td className="py-2 text-slate-300 print-text-dark">
+                        <td className="print-text-dark py-2 text-zinc-300">
                           {scope.is_active ? 'Yes' : 'No'}
                         </td>
                       </tr>
@@ -211,45 +213,43 @@ export function ReportsPage() {
 
           {/* 3, 4, 5 Summary Grids */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <section className="print-surface print-break-avoid rounded-xl border border-[#334155] bg-[#1E293B] p-5">
-              <h3 className="text-sm font-semibold text-cyan-400">
+            <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+              <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
                 3. Device Inventory Summary
               </h3>
-              <dl className="mt-3 space-y-2 text-xs">
+              <dl className="mt-3 space-y-2.5 text-xs">
                 {renderSummaryEntries(report.device_inventory_summary).map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between gap-2">
-                    <dt className="text-slate-400 print-text-muted">{k}</dt>
-                    <dd className="tabular-mono font-semibold text-slate-100 print-text-dark">
-                      {v}
-                    </dd>
+                    <dt className="print-text-muted text-zinc-400">{k}</dt>
+                    <dd className="print-text-dark tabular-mono font-semibold text-white">{v}</dd>
                   </div>
                 ))}
               </dl>
             </section>
 
-            <section className="print-surface print-break-avoid rounded-xl border border-[#334155] bg-[#1E293B] p-5">
-              <h3 className="text-sm font-semibold text-cyan-400">4. Availability Summary</h3>
-              <dl className="mt-3 space-y-2 text-xs">
+            <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+              <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
+                4. Availability Summary
+              </h3>
+              <dl className="mt-3 space-y-2.5 text-xs">
                 {renderSummaryEntries(report.availability_summary).map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between gap-2">
-                    <dt className="text-slate-400 print-text-muted">{k}</dt>
-                    <dd className="tabular-mono font-semibold text-slate-100 print-text-dark">
-                      {v}
-                    </dd>
+                    <dt className="print-text-muted text-zinc-400">{k}</dt>
+                    <dd className="print-text-dark tabular-mono font-semibold text-white">{v}</dd>
                   </div>
                 ))}
               </dl>
             </section>
 
-            <section className="print-surface print-break-avoid rounded-xl border border-[#334155] bg-[#1E293B] p-5">
-              <h3 className="text-sm font-semibold text-cyan-400">5. Performance Metrics</h3>
-              <dl className="mt-3 space-y-2 text-xs">
+            <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+              <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
+                5. Performance Metrics
+              </h3>
+              <dl className="mt-3 space-y-2.5 text-xs">
                 {renderSummaryEntries(report.performance_metrics).map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between gap-2">
-                    <dt className="text-slate-400 print-text-muted">{k}</dt>
-                    <dd className="tabular-mono font-semibold text-slate-100 print-text-dark">
-                      {v}
-                    </dd>
+                    <dt className="print-text-muted text-zinc-400">{k}</dt>
+                    <dd className="print-text-dark tabular-mono font-semibold text-white">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -257,16 +257,18 @@ export function ReportsPage() {
           </div>
 
           {/* 6. Security Findings Summary & Table */}
-          <section className="print-surface print-break-avoid rounded-xl border border-[#334155] bg-[#1E293B] p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-cyan-400">6. Security Findings Summary</h3>
+          <section className="print-surface print-break-avoid space-y-4 rounded-2xl border border-white/[0.08] bg-[#12151B] p-6">
+            <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
+              6. Security Findings Summary
+            </h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {renderSummaryEntries(report.security_findings_summary).map(([k, v]) => (
                 <div
                   key={k}
-                  className="rounded-lg border border-[#334155] bg-[#111827] p-3 print-surface"
+                  className="print-surface rounded-xl border border-white/[0.08] bg-[#0B0D11] p-3.5"
                 >
-                  <p className="text-[11px] text-slate-400 print-text-muted">{k}</p>
-                  <p className="tabular-mono mt-1 text-base font-bold text-slate-100 print-text-dark">
+                  <p className="print-text-muted text-[11px] text-zinc-400">{k}</p>
+                  <p className="print-text-dark tabular-mono mt-1 text-base font-bold text-white">
                     {v}
                   </p>
                 </div>
@@ -277,31 +279,31 @@ export function ReportsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#334155] text-slate-400 print-text-muted">
-                      <th className="pb-2 font-medium">Severity</th>
-                      <th className="pb-2 font-medium">Title</th>
-                      <th className="pb-2 font-medium">Target</th>
-                      <th className="pb-2 font-medium">Status</th>
-                      <th className="pb-2 font-medium">Remediation</th>
+                    <tr className="print-text-muted border-b border-white/[0.08] text-zinc-400">
+                      <th className="pb-2.5 font-medium">Severity</th>
+                      <th className="pb-2.5 font-medium">Title</th>
+                      <th className="pb-2.5 font-medium">Target</th>
+                      <th className="pb-2.5 font-medium">Status</th>
+                      <th className="pb-2.5 font-medium">Remediation</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#334155]/70">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {report.findings.map((f) => (
                       <tr key={f.id}>
                         <td className="py-2 pr-3">
                           <StatusBadge value={f.severity} kind="severity" />
                         </td>
-                        <td className="py-2 pr-3 font-medium text-slate-100 print-text-dark">
+                        <td className="print-text-dark py-2 pr-3 font-medium text-white">
                           {f.title}
                         </td>
-                        <td className="tabular-mono py-2 pr-3 text-slate-300 print-text-dark">
+                        <td className="print-text-dark tabular-mono py-2 pr-3 text-zinc-300">
                           {f.host_ip ?? f.ip_address ?? 'N/A'}
                           {f.port ? `:${f.port}` : ''}
                         </td>
                         <td className="py-2 pr-3">
                           <StatusBadge value={f.status} />
                         </td>
-                        <td className="py-2 text-slate-300 print-text-muted">
+                        <td className="print-text-muted py-2 text-zinc-300">
                           {f.remediation ?? '—'}
                         </td>
                       </tr>
@@ -313,16 +315,18 @@ export function ReportsPage() {
           </section>
 
           {/* 7. Active Alerts Summary */}
-          <section className="print-surface print-break-avoid rounded-xl border border-[#334155] bg-[#1E293B] p-6">
-            <h3 className="text-sm font-semibold text-cyan-400">7. Active Alerts Summary</h3>
+          <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-6">
+            <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
+              7. Active Alerts Summary
+            </h3>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {renderSummaryEntries(report.active_alerts_summary).map(([k, v]) => (
                 <div
                   key={k}
-                  className="rounded-lg border border-[#334155] bg-[#111827] p-3 print-surface"
+                  className="print-surface rounded-xl border border-white/[0.08] bg-[#0B0D11] p-3.5"
                 >
-                  <p className="text-[11px] text-slate-400 print-text-muted">{k}</p>
-                  <p className="tabular-mono mt-1 text-base font-bold text-slate-100 print-text-dark">
+                  <p className="print-text-muted text-[11px] text-zinc-400">{k}</p>
+                  <p className="print-text-dark tabular-mono mt-1 text-base font-bold text-white">
                     {v}
                   </p>
                 </div>
@@ -331,21 +335,21 @@ export function ReportsPage() {
           </section>
 
           {/* 8. Recommended Improvements & Technical Limitations */}
-          <section className="print-surface print-break-avoid rounded-xl border border-[#334155] bg-[#1E293B] p-6">
-            <h3 className="text-sm font-semibold text-cyan-400">
+          <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-6">
+            <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
               8. Recommended Improvements &amp; Technical Limitations
             </h3>
             <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
               <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-300 print-text-dark">
+                <h4 className="print-text-dark text-xs font-semibold uppercase tracking-wide text-zinc-300">
                   Recommended Improvements
                 </h4>
                 {report.recommended_improvements.length === 0 ? (
-                  <p className="mt-2 text-xs text-slate-400 print-text-muted">
+                  <p className="print-text-muted mt-2 text-xs text-zinc-400">
                     No recommendations recorded.
                   </p>
                 ) : (
-                  <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs text-slate-300 print-text-dark">
+                  <ul className="print-text-dark mt-2 list-disc space-y-1.5 pl-4 text-xs text-zinc-300">
                     {report.recommended_improvements.map((item, idx) => (
                       <li key={idx}>{item}</li>
                     ))}
@@ -354,15 +358,15 @@ export function ReportsPage() {
               </div>
 
               <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-300 print-text-dark">
+                <h4 className="print-text-dark text-xs font-semibold uppercase tracking-wide text-zinc-300">
                   Technical &amp; Scope Limitations
                 </h4>
                 {report.limitations.length === 0 ? (
-                  <p className="mt-2 text-xs text-slate-400 print-text-muted">
+                  <p className="print-text-muted mt-2 text-xs text-zinc-400">
                     Limitations section disabled or empty.
                   </p>
                 ) : (
-                  <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs text-slate-300 print-text-dark">
+                  <ul className="print-text-dark mt-2 list-disc space-y-1.5 pl-4 text-xs text-zinc-300">
                     {report.limitations.map((item, idx) => (
                       <li key={idx}>{item}</li>
                     ))}

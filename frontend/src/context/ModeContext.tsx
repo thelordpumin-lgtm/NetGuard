@@ -7,7 +7,11 @@ interface ModeContextValue {
   health: HealthStatus | null
   demoMode: boolean
   loadingHealth: boolean
+  activeAlertsCount: number
+  latencyThresholdMs: number
+  packetLossThresholdPct: number
   refreshHealth: () => Promise<void>
+  refreshSummaryMeta: () => Promise<void>
   setDemoModeOverride: (value: boolean) => void
 }
 
@@ -17,6 +21,9 @@ export function ModeProvider({ children }: { children: ReactNode }) {
   const [health, setHealth] = useState<HealthStatus | null>(null)
   const [demoMode, setDemoMode] = useState<boolean>(true)
   const [loadingHealth, setLoadingHealth] = useState<boolean>(true)
+  const [activeAlertsCount, setActiveAlertsCount] = useState<number>(0)
+  const [latencyThresholdMs, setLatencyThresholdMs] = useState<number>(100)
+  const [packetLossThresholdPct, setPacketLossThresholdPct] = useState<number>(5)
 
   const refreshHealth = useCallback(async () => {
     try {
@@ -30,9 +37,29 @@ export function ModeProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const refreshSummaryMeta = useCallback(async () => {
+    try {
+      const [summaryRes, settingsRes] = await Promise.allSettled([
+        apiClient.getMonitoringSummary(),
+        apiClient.getSettings(),
+      ])
+      if (summaryRes.status === 'fulfilled' && summaryRes.value) {
+        setActiveAlertsCount(summaryRes.value.active_alerts_count ?? 0)
+        setDemoMode(summaryRes.value.demo_mode)
+      }
+      if (settingsRes.status === 'fulfilled' && settingsRes.value) {
+        setLatencyThresholdMs(settingsRes.value.latency_threshold_ms ?? 100)
+        setPacketLossThresholdPct(settingsRes.value.packet_loss_threshold_pct ?? 5)
+      }
+    } catch {
+      // Silently ignore when running isolated tests or offline
+    }
+  }, [])
+
   useEffect(() => {
     void refreshHealth()
-  }, [refreshHealth])
+    void refreshSummaryMeta()
+  }, [refreshHealth, refreshSummaryMeta])
 
   const setDemoModeOverride = useCallback((value: boolean) => {
     setDemoMode(value)
@@ -41,7 +68,17 @@ export function ModeProvider({ children }: { children: ReactNode }) {
 
   return (
     <ModeContext.Provider
-      value={{ health, demoMode, loadingHealth, refreshHealth, setDemoModeOverride }}
+      value={{
+        health,
+        demoMode,
+        loadingHealth,
+        activeAlertsCount,
+        latencyThresholdMs,
+        packetLossThresholdPct,
+        refreshHealth,
+        refreshSummaryMeta,
+        setDemoModeOverride,
+      }}
     >
       {children}
     </ModeContext.Provider>

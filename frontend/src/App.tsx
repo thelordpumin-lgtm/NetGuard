@@ -1,15 +1,33 @@
+import { lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { ToastProvider } from './components/ui/ToastProvider'
 import { ModeProvider } from './context/ModeContext'
-import { AlertsPage } from './pages/AlertsPage'
-import { AssessmentsPage } from './pages/AssessmentsPage'
-import { AuditLogsPage } from './pages/AuditLogsPage'
-import { DevicesPage } from './pages/DevicesPage'
-import { MonitoringPage } from './pages/MonitoringPage'
-import { OverviewPage } from './pages/OverviewPage'
-import { ReportsPage } from './pages/ReportsPage'
-import { SettingsPage } from './pages/SettingsPage'
+
+const OverviewPage = lazy(() =>
+  import('./pages/OverviewPage').then((m) => ({ default: m.OverviewPage })),
+)
+const DevicesPage = lazy(() =>
+  import('./pages/DevicesPage').then((m) => ({ default: m.DevicesPage })),
+)
+const MonitoringPage = lazy(() =>
+  import('./pages/MonitoringPage').then((m) => ({ default: m.MonitoringPage })),
+)
+const AssessmentsPage = lazy(() =>
+  import('./pages/AssessmentsPage').then((m) => ({ default: m.AssessmentsPage })),
+)
+const AlertsPage = lazy(() =>
+  import('./pages/AlertsPage').then((m) => ({ default: m.AlertsPage })),
+)
+const ReportsPage = lazy(() =>
+  import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })),
+)
+const AuditLogsPage = lazy(() =>
+  import('./pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })),
+)
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+)
 
 export function AppRoutes() {
   return (

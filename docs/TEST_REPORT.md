@@ -1,12 +1,12 @@
-# NetGuard — Phases 1–6 Final Test Execution Report
+# NetGuard — Phases 1–6 & UI Redesign Test Execution Report
 
 > **Execution Date:** 2026-12-09  
-> **Phase Scope:** Phases 1–6 Complete Verification (Backend Core, Monitoring, Assessments, Alerts, Reports, React 19 Dashboard, Responsive/State Tests, Clean-Room Install `TC-20`, Live Proxy Smoke)  
-> **Backend Pytest Result:** **34 passed, 1 skipped** (1 Starlette `httpx` warning) in `6.30s` (`tests/test_integration_fullstack.py` skips cleanly without `NETGUARD_LIVE_URL`)  
+> **Phase Scope:** Phases 1–6 Complete Verification + Obsidian-Grid / Acid-Lime UI Redesign & UX Bug Fixes  
+> **Backend Pytest Result:** **34 passed, 1 skipped** (`tests/test_integration_fullstack.py` skips cleanly without `NETGUARD_LIVE_URL`)  
 > **Clean-Room `TC-20` Pytest Result:** **34 passed, 0 failed** in `10.04s` (fresh `$env:TEMP\netguard-clean-venv`)  
 > **Live Proxy Smoke (`http://127.0.0.1:5173`):** `[PASS] NetGuard full-stack smoke checks succeeded: url=http://127.0.0.1:5173 devices=6 monitored=6 assessment_id=3 findings=4` (`GET /` returned `200`)  
-> **Frontend Typecheck / Build / Vitest:** `tsc --noEmit` (0 errors) · `vite build` (`754ms`) · `vitest run` (**5 test files passed, 8 tests passed** in `5.63s`)  
-> **Master Test Plan Score:** **`19 / 20` Passed** (`TC-01`–`TC-18`, `TC-20`) · **`TC-19` Partial** (Automated responsive & state Vitest passed; live Chrome screenshots in `screenshots/` pending `DevToolsActivePort`)  
+> **Frontend Typecheck / Build / Vitest:** `tsc --noEmit` (0 errors) · `vite build` (`1.07s`, zero chunk-size warnings) · `vitest run` (**6 test files passed, 11 tests passed** in `7.60s`)  
+> **Master Test Plan Score:** **`19 / 20` Passed** (`TC-01`–`TC-18`, `TC-20`) · **`TC-19` Partial** (Automated responsive, UI-state, topology hero, drawer, flicker-fix & debounce Vitest suites passed; live Chrome screenshots in `screenshots/` pending `DevToolsActivePort`)  
 > **Host Tooling Note:** Local Docker image build (`docker compose`) and live `nmap` binary execution remain pending Administrator UAC installation on Windows.
 
 ---
@@ -66,7 +66,7 @@ backend\.venv\Lib\site-packages\fastapi\testclient.py:1
   C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
-================== 34 passed, 1 skipped, 1 warning in 6.30s ===================
+================== 34 passed, 1 skipped, 1 warning in 9.07s ===================
 ```
 
 ---
@@ -91,35 +91,60 @@ backend\.venv\Lib\site-packages\fastapi\testclient.py:1
 
 vite v8.4.2 building client environment for production...
 transforming...
-✓ 2613 modules transformed.
+✓ 2616 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                   0.55 kB │ gzip:   0.38 kB
-dist/assets/index-Co9cTmQd.css   39.43 kB │ gzip:   7.55 kB
-dist/assets/index-TxYuRptr.js   790.72 kB │ gzip: 213.68 kB
-✓ built in 754ms
+dist/index.html                               0.88 kB │ gzip:   0.51 kB
+dist/assets/index-DbR0jWi4.css               47.14 kB │ gzip:   8.63 kB
+dist/assets/play-CfCBPhkM.js                  0.21 kB │ gzip:   0.19 kB
+dist/assets/download-4k_c13qE.js              0.26 kB │ gzip:   0.21 kB
+dist/assets/Pagination-DBvE_cOU.js            1.43 kB │ gzip:   0.52 kB
+dist/assets/ConfirmDialog-Vv5_Qvgj.js         3.05 kB │ gzip:   1.26 kB
+dist/assets/StatusBadge-LFGPQTQ7.js           3.28 kB │ gzip:   1.18 kB
+dist/assets/AuditLogsPage-CP_HJAOB.js         4.91 kB │ gzip:   1.70 kB
+dist/assets/AlertsPage-CY5a8fx3.js            6.22 kB │ gzip:   2.12 kB
+dist/assets/DeviceDetailDrawer-46mlhuYu.js    7.12 kB │ gzip:   2.32 kB
+dist/assets/SettingsPage-BnNG-3eb.js         13.35 kB │ gzip:   3.75 kB
+dist/assets/ReportsPage-Cdi-Vj4j.js          13.39 kB │ gzip:   2.92 kB
+dist/assets/DevicesPage-DmPRHe4b.js          13.48 kB │ gzip:   3.89 kB
+dist/assets/MonitoringPage-DsWRwWGJ.js       18.59 kB │ gzip:   4.33 kB
+dist/assets/AssessmentsPage-DHtRTUFX.js      20.94 kB │ gzip:   5.36 kB
+dist/assets/OverviewPage-C0jTPs0i.js         23.45 kB │ gzip:   6.78 kB
+dist/assets/index-C8kVtWww.js               286.21 kB │ gzip:  90.91 kB
+dist/assets/Charts-oYcIxD2W.js              405.97 kB │ gzip: 105.47 kB
+
+✓ built in 1.07s
 
  RUN  v5.1.2 C:/Users/thelo/.gemini/antigravity/scratch/NetGuard/frontend
 
- ✓ src/__tests__/reports.test.tsx (1 test) 345ms
+ ✓ src/__tests__/reports.test.tsx (1 test) 771ms
    ✓ ReportsPage (1)
-     ✓ renders all 8 report sections, CSV export links, and triggers window.print() 339ms
- ✓ src/__tests__/alerts.test.tsx (1 test) 363ms
+     ✓ renders all 8 report sections, CSV export links, and triggers window.print() 764ms
+ ✓ src/__tests__/alerts.test.tsx (1 test) 771ms
    ✓ AlertsPage (1)
-     ✓ renders occurrence_count badge and performs acknowledge and resolve actions 356ms
- ✓ src/__tests__/overview.test.tsx (2 tests) 366ms
- ✓ src/__tests__/responsive_and_states.test.tsx (3 tests) 1177ms
-   ✓ Responsive Drawer, Shared States, and SettingsPage (3)
-     ✓ opens and closes the responsive mobile sidebar drawer via menu buttons 325ms
-     ✓ confirms before disabling Demo Mode and displays 403 ScopeGuard rejection errors on SettingsPage 762ms
- ✓ src/__tests__/devices.test.tsx (1 test) 1614ms
+     ✓ renders occurrence_count badge and performs acknowledge and resolve actions 765ms
+ ✓ src/__tests__/devices.test.tsx (1 test) 2066ms
    ✓ DevicesPage (1)
-     ✓ validates modal fields and supports creating, editing, and deleting a device 1610ms
+     ✓ validates modal fields and supports creating, editing, and deleting a device 2061ms
+ ✓ src/__tests__/overview.test.tsx (2 tests) 2153ms
+   ✓ OverviewPage (2)
+     ✓ displays DEMO DATA MODE badge and N/A when summary metrics are null 524ms
+     ✓ triggers Run Monitoring Check and switches badge when demo_mode is false 1623ms
+ ✓ src/__tests__/responsive_and_states.test.tsx (3 tests) 3173ms
+   ✓ Responsive Drawer, Shared States, and SettingsPage (3)
+     ✓ opens and closes the responsive mobile sidebar drawer via menu buttons 434ms
+     ✓ renders LoadingState, EmptyState, and ErrorState with Retry callback 1516ms
+     ✓ confirms before disabling Demo Mode and displays 403 ScopeGuard rejection errors on SettingsPage 1216ms
+ ✓ src/__tests__/ui_enhancements.test.tsx (3 tests) 3424ms
+   ✓ UI Enhancements & UX Bug Fixes (Stage B) (3)
+     ✓ renders NetworkTopologyHero, Unknown Devices KPI, Auto-Refresh selector, and DeviceDetailDrawer 2162ms
+     ✓ AssessmentsPage selects history entries without re-calling listAssessments (Bug Fix #1) 499ms
+     ✓ DevicesPage debounces search input by 300ms (Bug Fix #2) 758ms
 
- Test Files  5 passed (5)
-      Tests  8 passed (8)
-   Start at  17:23:35
-   Duration  5.63s (import 38%, environment 33%, tests 17%, setup 10%, transform 2%)
+ Test Files  6 passed (6)
+      Tests  11 passed (11)
+   Start at  17:38:29
+   Duration  7.60s (environment 42%, tests 35%, setup 12%, import 9%, transform 1%)
 ```
 
 ---
@@ -132,5 +157,5 @@ dist/assets/index-TxYuRptr.js   790.72 kB │ gzip: 213.68 kB
 | **TC-07 – TC-13** | Monitoring run states (`online`/`offline`/`monitoring_failed`), Latency/Packet Loss/Availability math, High Latency alert & Deduplication lifecycle | **Passed** |
 | **TC-14 – TC-15** | Assessment `504` timeout handling & Risk classification rules (`informational`/`medium`/`high`) + finding triage | **Passed** |
 | **TC-16 – TC-18** | SQLite persistence across `engine.dispose()`, `422` standard error envelope, Report 8-section summary & sanitized CSV exports | **Passed** |
-| **TC-19** | Responsive mobile drawer, `LoadingState`/`EmptyState`/`ErrorState` Retry, `SettingsPage` Demo Mode dialog & `403` error banner (`responsive_and_states.test.tsx` passed) · *Live Chrome screenshots in `screenshots/` pending (`DevToolsActivePort` not enabled)* | **Partial** |
+| **TC-19** | Responsive mobile drawer, `LoadingState`/`EmptyState`/`ErrorState` Retry, `SettingsPage` Demo Mode dialog & `403` banner, `NetworkTopologyHero`, `DeviceDetailDrawer`, `AssessmentsPage` flicker fix & `DevicesPage` 300ms debounce (`6` Vitest files / `11` tests passed) · *Live Chrome screenshots in `screenshots/` pending (`DevToolsActivePort` not enabled)* | **Partial** |
 | **TC-20** | Clean-room installation (`34/34` pytest in fresh temp venv) + Live proxy smoke check (`http://127.0.0.1:5173`) | **Passed** |

@@ -9,8 +9,11 @@ import { apiClient } from '../services/api'
 import type { AppSettings, AuthorizedScope } from '../types/api'
 import { extractErrorMessage } from '../utils/format'
 
+const INPUT_CLASS =
+  'w-full rounded-xl border border-white/10 bg-[#0B0D11] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#8CEB34]/60 focus:outline-none transition-colors'
+
 export function SettingsPage() {
-  const { setDemoModeOverride, refreshHealth } = useAppMode()
+  const { setDemoModeOverride, refreshHealth, refreshSummaryMeta } = useAppMode()
   const { pushToast } = useToast()
 
   const [settings, setSettings] = useState<AppSettings | null>(null)
@@ -68,6 +71,7 @@ export function SettingsPage() {
       setSavedDemoMode(updated.demo_mode)
       setDemoModeOverride(updated.demo_mode)
       void refreshHealth()
+      void refreshSummaryMeta()
       pushToast({
         variant: 'success',
         title: 'Settings saved',
@@ -173,21 +177,21 @@ export function SettingsPage() {
       {/* System & Monitoring Settings */}
       <form
         onSubmit={handleSaveSettingsSubmit}
-        className="rounded-xl border border-[#334155] bg-[#1E293B] p-5 space-y-5"
+        className="space-y-5 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">
+            <h2 className="text-sm font-semibold text-white">
               Monitoring Thresholds &amp; Mode Settings
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400">
               Configure polling cadence, alert thresholds, report metadata, and Demo Mode safety.
             </p>
           </div>
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-[#8CEB34] px-4 py-2 text-xs font-semibold text-[#060709] transition-colors hover:bg-[#9EF24B] disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
             {savingSettings ? 'Saving...' : 'Save Settings'}
@@ -197,7 +201,7 @@ export function SettingsPage() {
         {settingsError && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs text-rose-200"
+            className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs text-rose-200"
           >
             {settingsError}
           </div>
@@ -207,7 +211,7 @@ export function SettingsPage() {
           <div>
             <label
               htmlFor="setting-interval"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
             >
               Monitoring Interval (10–3600s)
             </label>
@@ -222,14 +226,14 @@ export function SettingsPage() {
                   s ? { ...s, monitoring_interval_seconds: Number(e.target.value) } : s,
                 )
               }
-              className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className={`tabular-mono ${INPUT_CLASS}`}
             />
           </div>
 
           <div>
             <label
               htmlFor="setting-latency"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
             >
               Latency Threshold (ms)
             </label>
@@ -245,12 +249,12 @@ export function SettingsPage() {
                   s ? { ...s, latency_threshold_ms: Number(e.target.value) } : s,
                 )
               }
-              className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className={`tabular-mono ${INPUT_CLASS}`}
             />
           </div>
 
           <div>
-            <label htmlFor="setting-loss" className="mb-1 block text-xs font-medium text-slate-300">
+            <label htmlFor="setting-loss" className="mb-1.5 block text-xs font-medium text-zinc-300">
               Packet Loss Threshold (%)
             </label>
             <input
@@ -265,7 +269,7 @@ export function SettingsPage() {
                   s ? { ...s, packet_loss_threshold_pct: Number(e.target.value) } : s,
                 )
               }
-              className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className={`tabular-mono ${INPUT_CLASS}`}
             />
           </div>
         </div>
@@ -274,7 +278,7 @@ export function SettingsPage() {
           <div>
             <label
               htmlFor="setting-report-title"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
             >
               Report Title
             </label>
@@ -285,12 +289,12 @@ export function SettingsPage() {
               onChange={(e) =>
                 setSettings((s) => (s ? { ...s, report_title: e.target.value } : s))
               }
-              className="w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className={INPUT_CLASS}
             />
           </div>
 
-          <div className="flex flex-col justify-center gap-2 pt-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+          <div className="flex flex-col justify-center gap-2.5 pt-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-200">
               <input
                 type="checkbox"
                 checked={settings.report_include_limitations}
@@ -299,19 +303,19 @@ export function SettingsPage() {
                     s ? { ...s, report_include_limitations: e.target.checked } : s,
                   )
                 }
-                className="h-4 w-4 rounded border-slate-600 bg-[#0B1120]"
+                className="h-4 w-4 rounded border-white/20 bg-[#0B0D11] accent-[#8CEB34]"
               />
               Include technical limitations section in generated reports
             </label>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-cyan-300">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#9EF24B]">
               <input
                 type="checkbox"
                 checked={settings.demo_mode}
                 onChange={(e) =>
                   setSettings((s) => (s ? { ...s, demo_mode: e.target.checked } : s))
                 }
-                className="h-4 w-4 rounded border-slate-600 bg-[#0B1120]"
+                className="h-4 w-4 rounded border-white/20 bg-[#0B0D11] accent-[#8CEB34]"
               />
               Demo Data Mode (RFC 5737 safe simulation — zero live packets)
             </label>
@@ -320,12 +324,14 @@ export function SettingsPage() {
       </form>
 
       {/* Authorized Lab Scopes Manager */}
-      <section className="rounded-xl border border-[#334155] bg-[#1E293B] p-5 space-y-5">
-        <div className="flex items-center gap-2">
-          <Shield className="h-4 w-4 text-cyan-400" />
+      <section className="space-y-5 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#8CEB34]/30 bg-[#8CEB34]/10 text-[#8CEB34]">
+            <Shield className="h-4 w-4" />
+          </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">Authorized Lab Scopes</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-sm font-semibold text-white">Authorized Lab Scopes</h2>
+            <p className="text-xs text-zinc-400">
               Only RFC 5737 (Demo Scope) or RFC 1918 / Loopback private CIDRs (/24 or smaller) are
               permitted by ScopeGuard. Public IPs return 403 Forbidden.
             </p>
@@ -335,7 +341,7 @@ export function SettingsPage() {
         {scopeError && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-xs text-rose-200"
+            className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-xs text-rose-200"
           >
             <strong>ScopeGuard Error:</strong> {scopeError}
           </div>
@@ -343,10 +349,10 @@ export function SettingsPage() {
 
         <form
           onSubmit={(e) => void handleCreateScope(e)}
-          className="grid grid-cols-1 gap-3 rounded-lg border border-[#334155] bg-[#111827] p-4 sm:grid-cols-6"
+          className="grid grid-cols-1 gap-3 rounded-xl border border-white/[0.08] bg-[#0B0D11] p-4 sm:grid-cols-6"
         >
           <div className="sm:col-span-2">
-            <label htmlFor="scope-name" className="mb-1 block text-xs font-medium text-slate-300">
+            <label htmlFor="scope-name" className="mb-1.5 block text-xs font-medium text-zinc-300">
               Scope Name *
             </label>
             <input
@@ -356,12 +362,12 @@ export function SettingsPage() {
               value={scopeName}
               onChange={(e) => setScopeName(e.target.value)}
               placeholder="Home Lab VLAN 10"
-              className="w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className="w-full rounded-xl border border-white/10 bg-[#12151B] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#8CEB34]/60 focus:outline-none"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="scope-cidr" className="mb-1 block text-xs font-medium text-slate-300">
+            <label htmlFor="scope-cidr" className="mb-1.5 block text-xs font-medium text-zinc-300">
               CIDR *
             </label>
             <input
@@ -371,12 +377,12 @@ export function SettingsPage() {
               value={scopeCidr}
               onChange={(e) => setScopeCidr(e.target.value)}
               placeholder="192.168.10.0/24"
-              className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className="tabular-mono w-full rounded-xl border border-white/10 bg-[#12151B] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#8CEB34]/60 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="scope-max" className="mb-1 block text-xs font-medium text-slate-300">
+            <label htmlFor="scope-max" className="mb-1.5 block text-xs font-medium text-zinc-300">
               Max Hosts
             </label>
             <input
@@ -386,14 +392,14 @@ export function SettingsPage() {
               max={254}
               value={scopeMaxHosts}
               onChange={(e) => setScopeMaxHosts(Number(e.target.value))}
-              className="tabular-mono w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className="tabular-mono w-full rounded-xl border border-white/10 bg-[#12151B] px-3 py-2 text-xs text-zinc-100 focus:border-[#8CEB34]/60 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="scope-services"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1.5 block text-xs font-medium text-zinc-300"
             >
               Expected Services
             </label>
@@ -403,7 +409,7 @@ export function SettingsPage() {
               value={scopeServices}
               onChange={(e) => setScopeServices(e.target.value)}
               placeholder="ssh,https"
-              className="w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className="w-full rounded-xl border border-white/10 bg-[#12151B] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#8CEB34]/60 focus:outline-none"
             />
           </div>
 
@@ -414,17 +420,17 @@ export function SettingsPage() {
               onChange={(e) => setScopeDescription(e.target.value)}
               placeholder="Optional scope authorization description..."
               aria-label="Scope description"
-              className="w-full rounded-lg border border-[#334155] bg-[#0B1120] px-3 py-2 text-xs text-slate-100"
+              className="w-full rounded-xl border border-white/10 bg-[#12151B] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#8CEB34]/60 focus:outline-none"
             />
           </div>
 
           <div className="flex items-center sm:col-span-1">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
               <input
                 type="checkbox"
                 checked={scopeIsDemo}
                 onChange={(e) => setScopeIsDemo(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-600 bg-[#0B1120]"
+                className="h-4 w-4 rounded border-white/20 bg-[#12151B] accent-[#8CEB34]"
               />
               Demo Scope
             </label>
@@ -434,7 +440,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={creatingScope}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-cyan-600 px-3 py-2 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#090B0E] transition-colors hover:bg-zinc-200 disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Scope
@@ -451,24 +457,26 @@ export function SettingsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#334155] text-slate-400">
-                  <th className="pb-2 font-medium">Name</th>
-                  <th className="pb-2 font-medium">CIDR</th>
-                  <th className="pb-2 font-medium">Type</th>
-                  <th className="pb-2 font-medium">Max Hosts</th>
-                  <th className="pb-2 font-medium">Status</th>
-                  <th className="pb-2 text-right font-medium">Actions</th>
+                <tr className="border-b border-white/[0.08] text-zinc-400">
+                  <th className="pb-2.5 font-medium">Name</th>
+                  <th className="pb-2.5 font-medium">CIDR</th>
+                  <th className="pb-2.5 font-medium">Type</th>
+                  <th className="pb-2.5 font-medium">Max Hosts</th>
+                  <th className="pb-2.5 font-medium">Status</th>
+                  <th className="pb-2.5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#334155]/70">
+              <tbody className="divide-y divide-white/[0.06]">
                 {scopes.map((scope) => (
-                  <tr key={scope.id}>
-                    <td className="py-2.5 pr-3 font-medium text-slate-100">{scope.name}</td>
-                    <td className="tabular-mono py-2.5 pr-3 text-cyan-300">{scope.cidr}</td>
-                    <td className="py-2.5 pr-3 text-slate-300">
+                  <tr key={scope.id} className="transition-colors hover:bg-white/[0.02]">
+                    <td className="py-2.5 pr-3 font-medium text-white">{scope.name}</td>
+                    <td className="tabular-mono py-2.5 pr-3 font-medium text-[#8CEB34]">
+                      {scope.cidr}
+                    </td>
+                    <td className="py-2.5 pr-3 text-zinc-300">
                       {scope.is_demo_scope ? 'RFC 5737 Demo' : 'Private Lab'}
                     </td>
-                    <td className="tabular-mono py-2.5 pr-3 text-slate-300">{scope.max_hosts}</td>
+                    <td className="tabular-mono py-2.5 pr-3 text-zinc-300">{scope.max_hosts}</td>
                     <td className="py-2.5 pr-3">
                       <StatusBadge value={scope.is_active ? 'online' : 'idle'} />
                     </td>
@@ -477,7 +485,7 @@ export function SettingsPage() {
                         <button
                           type="button"
                           onClick={() => void handleToggleScope(scope)}
-                          className="rounded border border-[#334155] bg-[#111827] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700"
+                          className="rounded-full border border-white/10 bg-[#161A21] px-3 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:bg-white/10"
                         >
                           {scope.is_active ? 'Disable' : 'Enable'}
                         </button>
@@ -485,7 +493,7 @@ export function SettingsPage() {
                           type="button"
                           onClick={() => setDeleteScopeTarget(scope)}
                           aria-label={`Delete scope ${scope.name}`}
-                          className="rounded border border-rose-500/30 bg-rose-500/10 p-1 text-rose-300 hover:bg-rose-500/20"
+                          className="rounded-full border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-300 transition-colors hover:bg-rose-500/20"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

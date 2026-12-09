@@ -12,7 +12,9 @@
 - **Phase 1 Core & Inventory:** `config.py`, `database.py` (SQLite WAL + FK), `exceptions.py` (uniform error envelope), `scope_guard.py`, 10 SQLAlchemy 2.x models, `seed_service.py`, `/health`, `/devices`, `/settings`, `/settings/scopes`, `/audit-logs`
 - **Phase 2 Monitoring, Metrics & Deduplicated Alerts:** `backend/app/monitoring/*` (`icmp_probe.py` `shell=False`, `tcp_probe.py`, `demo_probe.py`, `engine.py`, `scheduler.py`), `/api/v1/monitoring/*`, `/api/v1/metrics/*`, `monitoring_failed` SLA isolation, `AlertService` deduplication (`dedup_key`, `occurrence_count`) + `/api/v1/alerts/*`
 - **Phase 3 Assessments, Risk Findings & Reports:** `backend/app/assessment/*` (`demo_scanner.py`, `nmap_scanner.py` `shell=False`, `tcp_scanner.py`, `discovery.py`, `risk_rules.py`, `rate_limiter.py`, `engine.py`), `/api/v1/assessments/*`, `/api/v1/findings/*`, `/api/v1/reports/{summary,export/csv}`
-- **Phase 4 Frontend Dashboard (`frontend/`):** All 8 routes (`Overview`, `Devices`, `Network Monitoring`, `Security Assessment`, `Alerts`, `Reports` with `@media print`, `Audit Logs`, `Settings`), persistent `DEMO DATA MODE (RFC 5737)` / `AUTHORIZED LAB MODE` badge, responsive mobile drawer, shared UI state primitives
+- **Phase 4–UI Redesign (`frontend/` — Obsidian-Grid + Acid-Lime):**
+  - All 8 routes (`Overview`, `Devices`, `Network Monitoring`, `Security Assessment`, `Alerts`, `Reports` with `@media print`, `Audit Logs`, `Settings`) styled in **Obsidian-Grid (`#060709`) + Acid-Lime (`#8CEB34`)** with floating white pill topbar, persistent `DEMO DATA MODE (RFC 5737)` / `AUTHORIZED LAB MODE` badge, responsive mobile drawer, and sidebar active alert count badge.
+  - Added `NetworkTopologyHero.tsx` (central padlock with 4 live LED pips `API/DB/SCHED/SCOPE` + 45-degree SVG circuit traces to clickable device nodes), `DeviceDetailDrawer.tsx` (per-device metrics & findings slide-over), Recharts threshold `<ReferenceLine>`s, `Off/15s/30s/60s` Auto-Refresh, `Unknown Devices` KPI, `AssessmentsPage` flicker fix, `DevicesPage` 300ms search debounce, and `React.lazy` route splitting (zero Vite chunk warnings).
 - **Phases 5–6 DevOps, Verification & 18-File Docs:**
   - `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml` (localhost-bound `127.0.0.1`), `.github/workflows/ci.yml`, `scripts/start-dev.ps1`, `tests/test_integration_fullstack.py`
   - 18 documentation files (`README.md`, `CHANGELOG.md`, and 16 files in `docs/` including `CODE_WALKTHROUGH_TH.md`, `INTERVIEW_QA_TH_EN.md`, `INSTALLATION_GUIDE.md`, `USER_GUIDE.md`, `PORTFOLIO_CONTENT.md`)
@@ -95,9 +97,9 @@ cd frontend; npx tsc --noEmit; npm run build; npx vitest run
 - **Backend Pytest:** `34 passed, 1 skipped` (`34/34` in `backend/tests`; `tests/test_integration_fullstack.py` skips cleanly without `NETGUARD_LIVE_URL`)
 - **TC-20 Clean-Room Installation Check:** Fresh temp venv -> `pip install -r backend/requirements-dev.txt` -> `34 passed, 1 warning in 10.04s`
 - **Live Proxy Smoke (`http://127.0.0.1:5173`):** `[PASS] NetGuard full-stack smoke checks succeeded: url=http://127.0.0.1:5173 devices=6 monitored=6 assessment_id=3 findings=4` (`GET /` returned `200`)
-- **Frontend Typecheck / Build / Vitest:** `npx tsc --noEmit` (0 errors), `npm run build` (clean build), `npx vitest run` (**5 test files passed, 8 tests passed**)
+- **Frontend Typecheck / Build / Vitest:** `npx tsc --noEmit` (0 errors), `npm run build` (clean zero-chunk-warning build), `npx vitest run` (**6 test files passed, 11 tests passed**)
 - **Hygiene & YAML:** `161` scanned files, `0` forbidden files/secrets; `docker-compose.yml` & `.github/workflows/ci.yml` valid YAML
-- **Test Plan Score:** `19 / 20` Passed (`TC-01`–`TC-18`, `TC-20`) · `TC-19` **Partial** (automated responsive/state Vitest passed; live browser screenshots pending)
+- **Test Plan Score:** `19 / 20` Passed (`TC-01`–`TC-18`, `TC-20`) · `TC-19` **Partial** (automated responsive/UI-state/redesign Vitest passed; live Chrome screenshots in `screenshots/` pending)
 
 ---
 

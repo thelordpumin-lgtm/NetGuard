@@ -38,17 +38,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   )
 
   const styles: Record<ToastVariant, string> = {
-    success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-100',
+    success: 'border-[#8CEB34]/40 bg-[#0F170A]/95 text-[#DCFBBE]',
     error: 'border-rose-500/40 bg-rose-950/90 text-rose-100',
     warning: 'border-amber-500/40 bg-amber-950/90 text-amber-100',
-    info: 'border-blue-500/40 bg-slate-900/95 text-slate-100',
+    info: 'border-white/15 bg-[#12151B]/95 text-zinc-100',
   }
 
   const icons: Record<ToastVariant, ReactNode> = {
-    success: <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />,
+    success: <CheckCircle2 className="h-5 w-5 text-[#8CEB34] shrink-0" />,
     error: <XCircle className="h-5 w-5 text-rose-400 shrink-0" />,
     warning: <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0" />,
-    info: <Info className="h-5 w-5 text-cyan-400 shrink-0" />,
+    info: <Info className="h-5 w-5 text-[#8CEB34] shrink-0" />,
   }
 
   return (
@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className={`flex items-start gap-3 rounded-lg border px-4 py-3 shadow-xl backdrop-blur-sm ${styles[toast.variant]}`}
+            className={`flex items-start gap-3 rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-sm ${styles[toast.variant]}`}
           >
             {icons[toast.variant]}
             <div className="min-w-0 flex-1">
@@ -75,7 +75,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded p-0.5 opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="rounded-full p-0.5 opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-[#8CEB34]"
             >
               <X className="h-4 w-4" />
             </button>
