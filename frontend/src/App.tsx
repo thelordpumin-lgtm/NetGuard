@@ -28,6 +28,9 @@ const AuditLogsPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 )
+const TechStackPage = lazy(() =>
+  import('./pages/TechStackPage').then((m) => ({ default: m.TechStackPage })),
+)
 
 export function AppRoutes() {
   return (
@@ -41,6 +44,7 @@ export function AppRoutes() {
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/audit-logs" element={<AuditLogsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/tech-stack" element={<TechStackPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

@@ -8,6 +8,7 @@ import {
   ChevronRight,
   FileBarChart2,
   History,
+  Layers,
   LayoutDashboard,
   Menu,
   Server,
@@ -34,6 +35,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/reports', label: 'Reports', icon: FileBarChart2 },
   { to: '/audit-logs', label: 'Audit Logs', icon: History },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
+  { to: '/tech-stack', label: 'Tech Stack', icon: Layers },
 ]
 
 export function AppLayout() {
@@ -59,11 +61,11 @@ export function AppLayout() {
             onClick={onNavigate}
             title={isCollapsed ? item.label : undefined}
             className={({ isActive }) =>
-              `relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+              `relative flex items-center gap-3 rounded-xl text-sm font-medium transition-colors ${
                 isActive
                   ? 'border border-[#8CEB34]/40 bg-[#8CEB34]/10 text-[#8CEB34]'
                   : 'border border-transparent text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100'
-              } ${isCollapsed ? 'justify-center px-2' : ''}`
+              } ${isCollapsed ? 'mx-auto h-10 w-10 justify-center p-0' : 'px-3 py-2.5'}`
             }
           >
             <Icon className="h-4 w-4 shrink-0" />
@@ -78,7 +80,7 @@ export function AppLayout() {
               </>
             )}
             {isCollapsed && showAlertBadge && (
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500" />
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[#0A0C10]" />
             )}
           </NavLink>
         )
@@ -90,11 +92,24 @@ export function AppLayout() {
     <div className="flex min-h-screen bg-[#060709] text-zinc-100">
       {/* Desktop Sidebar */}
       <aside
-        className={`no-print hidden lg:flex lg:flex-col lg:shrink-0 border-r border-white/[0.08] bg-[#0A0C10] transition-[width] duration-150 ${
+        className={`no-print relative hidden lg:flex lg:flex-col lg:shrink-0 border-r border-white/[0.08] bg-[#0A0C10] transition-[width] duration-150 ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
+        <button
+          type="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="absolute -right-3 top-5 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-[#12151B] text-zinc-300 shadow-md transition-colors hover:border-[#8CEB34]/60 hover:text-[#8CEB34]"
+        >
+          {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+        </button>
+
+        <div
+          className={`flex h-16 items-center border-b border-white/[0.08] ${
+            collapsed ? 'justify-center px-2' : 'px-4'
+          }`}
+        >
           <div className="flex items-center gap-2.5 overflow-hidden">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8CEB34]/35 bg-[#8CEB34]/15 text-[#8CEB34]">
               <ShieldCheck className="h-5 w-5" />
@@ -106,14 +121,6 @@ export function AppLayout() {
               </div>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="rounded-lg p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-white"
-          >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          </button>
         </div>
 
         {renderNavLinks(collapsed)}

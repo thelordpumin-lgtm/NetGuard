@@ -304,4 +304,42 @@ describe('UI Enhancements & UX Bug Fixes (Stage B)', () => {
     )
     expect(listDevicesSpy).toHaveBeenCalledTimes(2)
   })
+
+  it('renders TechStackPage with all required runtime, database, OS, and DevOps tools', async () => {
+    renderAppAt('/tech-stack')
+
+    expect(
+      await screen.findByText(/Built With Modern/i),
+    ).toBeInTheDocument()
+
+    for (const label of [
+      'Python',
+      'pip',
+      'SQLite',
+      'PostgreSQL',
+      'Node.js',
+      'npm',
+      'Windows Tools',
+      'Git',
+      'GitHub',
+      'Docker & Docker Compose',
+    ]) {
+      expect(screen.getByRole('heading', { name: label })).toBeInTheDocument()
+    }
+    expect(screen.getByText(/6 \/ 10 Verified/i)).toBeInTheDocument()
+  })
+
+  it('toggles desktop sidebar Collapse and Expand cleanly', async () => {
+    const user = userEvent.setup()
+    renderAppAt('/tech-stack')
+
+    const collapseBtn = await screen.findByRole('button', { name: /collapse sidebar/i })
+    await user.click(collapseBtn)
+
+    const expandBtn = await screen.findByRole('button', { name: /expand sidebar/i })
+    expect(expandBtn).toBeInTheDocument()
+
+    await user.click(expandBtn)
+    expect(await screen.findByRole('button', { name: /collapse sidebar/i })).toBeInTheDocument()
+  })
 })
