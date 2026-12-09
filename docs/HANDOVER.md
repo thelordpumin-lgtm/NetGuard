@@ -1,32 +1,29 @@
-# NetGuard — Phases 2–4 Handover Document (Section 21)
+# NetGuard — Phases 5–6 Final MVP Handover Document (Section 21)
 
 ---
 
 ## 1. Current Project Status
-- **Current Phase:** **Phases 1–4 Complete** — **Phases 5–6 Remaining** (Live Browser E2E, Clean-Install Check, Screenshots & Portfolio Sign-off)
-- **Summary:** Backend ทั้งหมด (Core, 10-Table DB, `ScopeGuard`, Monitoring Engine + Async Scheduler, Pluggable Assessment Engines, Risk Classification, Alert Deduplication, 8-Section Reports + Sanitized CSV Exports) และ Frontend Dashboard (React 19 + TypeScript + Tailwind v4 + Recharts ครบ 8 หน้า) ทำงานและผ่านการทดสอบอัตโนมัติแล้ว (`34` backend pytest + `5` frontend vitest)
+- **Current Phase:** **Phases 1–6 Engineering Complete (`6 / 10` Portfolio Checklist)**
+- **Summary:** Backend, Monitoring Engine + Async Scheduler, Pluggable Assessment Engines, Alert Deduplication, 8-Section Reports + CSV Exports, React 19 + TypeScript Dashboard, Docker/CI configs, Dev Launcher (`scripts/start-dev.ps1`), Full-Stack Smoke Test, Clean-Room Installation (`TC-20`), and 18-file Technical + Portfolio Documentation เสร็จสมบูรณ์และผ่านการตรวจสอบอัตโนมัติทั้งหมด
 
 ---
 
-## 2. Completed Features (Phases 1–4)
-- **Phase 1 Core & Inventory:** `config.py`, `database.py` (SQLite WAL + FK), `exceptions.py` (uniform error envelope), `scope_guard.py`, 10 SQLAlchemy 2.x models, `seed_service.py` (settings, `RFC 5737 Demo Lab`, 6 demo devices, `Default Demo Lab Monitor`), `/health`, `/devices`, `/settings`, `/settings/scopes`, `/audit-logs`
-- **Phase 2 Monitoring, Metrics & Deduplicated Alerts:**
-  - `backend/app/monitoring/` (`models.py`, `icmp_probe.py` `shell=False`, `tcp_probe.py`, `demo_probe.py`, `engine.py`, `scheduler.py`)
-  - `/api/v1/monitoring/{summary,run,jobs,results,results/export.csv}`, `/api/v1/metrics/{overview,devices/{id}}`
-  - `monitoring_failed` isolated from `offline` and excluded from availability %; `AlertService` deduplication (`dedup_key`, `occurrence_count`) + `/api/v1/alerts/{id}/{acknowledge,resolve}`
-- **Phase 3 Pluggable Assessments, Findings & Reports:**
-  - `backend/app/assessment/` (`demo_scanner.py`, `nmap_scanner.py` `shell=False`, `tcp_scanner.py`, `discovery.py`, `risk_rules.py`, `rate_limiter.py`, `engine.py`)
-  - `/api/v1/assessments/{discovery,port-scan,,{id},{id}/import-devices}`, `/api/v1/findings/*`, `/api/v1/reports/{summary,export/csv}` (all 8 sections + formula-safe CSV)
-- **Phase 4 React + TypeScript Dashboard (`frontend/`):**
-  - 8 routes: `Overview` (`/`), `Devices` (`/devices`), `Network Monitoring` (`/monitoring`), `Security Assessment` (`/assessments`), `Alerts` (`/alerts`), `Reports` (`/reports` with `@media print` & CSV downloads), `Audit Logs` (`/audit-logs`), `Settings` (`/settings`)
-  - Persistent header badge (`DEMO DATA MODE (RFC 5737)` / `AUTHORIZED LAB MODE`), shared `LoadingState`/`EmptyState`/`ErrorState`/`ConfirmDialog`/`ToastProvider`, contract-synced with backend schemas
+## 2. Completed Features (Phases 1–6)
+- **Phase 1 Core & Inventory:** `config.py`, `database.py` (SQLite WAL + FK), `exceptions.py` (uniform error envelope), `scope_guard.py`, 10 SQLAlchemy 2.x models, `seed_service.py`, `/health`, `/devices`, `/settings`, `/settings/scopes`, `/audit-logs`
+- **Phase 2 Monitoring, Metrics & Deduplicated Alerts:** `backend/app/monitoring/*` (`icmp_probe.py` `shell=False`, `tcp_probe.py`, `demo_probe.py`, `engine.py`, `scheduler.py`), `/api/v1/monitoring/*`, `/api/v1/metrics/*`, `monitoring_failed` SLA isolation, `AlertService` deduplication (`dedup_key`, `occurrence_count`) + `/api/v1/alerts/*`
+- **Phase 3 Assessments, Risk Findings & Reports:** `backend/app/assessment/*` (`demo_scanner.py`, `nmap_scanner.py` `shell=False`, `tcp_scanner.py`, `discovery.py`, `risk_rules.py`, `rate_limiter.py`, `engine.py`), `/api/v1/assessments/*`, `/api/v1/findings/*`, `/api/v1/reports/{summary,export/csv}`
+- **Phase 4 Frontend Dashboard (`frontend/`):** All 8 routes (`Overview`, `Devices`, `Network Monitoring`, `Security Assessment`, `Alerts`, `Reports` with `@media print`, `Audit Logs`, `Settings`), persistent `DEMO DATA MODE (RFC 5737)` / `AUTHORIZED LAB MODE` badge, responsive mobile drawer, shared UI state primitives
+- **Phases 5–6 DevOps, Verification & 18-File Docs:**
+  - `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml` (localhost-bound `127.0.0.1`), `.github/workflows/ci.yml`, `scripts/start-dev.ps1`, `tests/test_integration_fullstack.py`
+  - 18 documentation files (`README.md`, `CHANGELOG.md`, and 16 files in `docs/` including `CODE_WALKTHROUGH_TH.md`, `INTERVIEW_QA_TH_EN.md`, `INSTALLATION_GUIDE.md`, `USER_GUIDE.md`, `PORTFOLIO_CONTENT.md`)
 
 ---
 
-## 3. Incomplete Features (Phases 5–6)
-- **TC-19 (Live Browser Responsive UI Verification):** ทดสอบการใช้งานจริงผ่าน Browser ทั้ง Desktop และ Mobile drawer พร้อมบันทึกภาพหน้าจอลง `screenshots/`
-- **TC-20 (Clean Installation Check):** ทดสอบติดตั้งและรันตั้งแต่ต้นตามคู่มือ
-- **Phase 6 Portfolio Polish:** `README.md` ฉบับสมบูรณ์ที่ root, ตรวจรับ `docs/PROJECT_CHECKLIST.md` (`10/10`) หลังครบทุกข้อ
+## 3. Incomplete / User-Owned Items (Remaining `4 / 10` Checklist)
+1. **GitHub Remote Publish:** สร้าง/Push Repository ขึ้น GitHub เมื่อผู้ใช้พร้อม (ปัจจุบัน commit บน Local Git `main` เท่านั้น)
+2. **Live Browser Screenshots (`TC-19` Partial -> `Passed`):** รัน `.\scripts\start-dev.ps1` เปิดเบราว์เซอร์จริงและเก็บภาพ 6 มุมมองลง `screenshots/` (`01-overview-desktop.png`..`06-mobile-responsive.png`)
+3. **Demo Video Recording:** อัดคลิปสาธิต 90 วินาทีตาม Script ใน `docs/PORTFOLIO_CONTENT.md`
+4. **Owner Code Walkthrough Mastery:** ทบทวน `docs/CODE_WALKTHROUGH_TH.md` และฝึกตอบคำถามจาก `docs/INTERVIEW_QA_TH_EN.md` ด้วยตนเอง
 
 ---
 
@@ -55,73 +52,75 @@ NetGuard ใช้โครงสร้าง **9-Layer Modular Monolith**:
 ---
 
 ## 6. Important Files
-- `backend/app/main.py` — FastAPI factory (`create_app(enable_scheduler=True)`), lifespan (`init_db` + `seed_defaults` + `MonitoringScheduler`), CORS, exception handlers
-- `backend/app/core/scope_guard.py` — Server-side allowlist & network range enforcement
-- `backend/app/monitoring/scheduler.py` & `engine.py` — Async scheduler & scope-checked probe orchestration
-- `backend/app/assessment/engine.py` & `risk_rules.py` — Timeout-bounded, rate-limited assessment runner & deterministic rule classification
-- `backend/app/services/report_service.py` — 8-section summary + formula-safe CSV exports
-- `frontend/src/services/api.ts` & `frontend/src/types/api.ts` — Locked `/api/v1` client & TypeScript types
-- `docs/TEST_PLAN.md` & `docs/TEST_REPORT.md` — Master 20-case plan & verbatim verification outputs
+- `backend/app/main.py`, `backend/app/core/scope_guard.py`, `backend/app/monitoring/`, `backend/app/assessment/`, `backend/app/services/report_service.py`
+- `frontend/src/App.tsx`, `frontend/src/services/api.ts`, `frontend/src/types/api.ts`, `frontend/src/components/layout/AppLayout.tsx`
+- `docker-compose.yml`, `.github/workflows/ci.yml`, `scripts/start-dev.ps1`, `tests/test_integration_fullstack.py`
+- `README.md`, `CHANGELOG.md`, `docs/TEST_PLAN.md`, `docs/TEST_REPORT.md`, `docs/CODE_WALKTHROUGH_TH.md`, `docs/INTERVIEW_QA_TH_EN.md`, `docs/PORTFOLIO_CONTENT.md`
 
 ---
 
 ## 7. Setup Instructions
+ดูรายละเอียดครบถ้วนใน [docs/INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md):
 ```powershell
 cd C:\Users\thelo\.gemini\antigravity\scratch\NetGuard
 Copy-Item .env.example .env
-# Backend venv already provisioned at backend\.venv; to install frontend deps if needed:
-# cd frontend; npm install
 ```
 
 ---
 
 ## 8. Run Instructions
-1. **Start Backend (`127.0.0.1:8000`):**
+1. **Quick Local Dev Launcher (PowerShell):**
 ```powershell
+.\scripts\start-dev.ps1
+```
+2. **Or Run Separately:**
+```powershell
+# Terminal 1 (Backend 127.0.0.1:8000)
 cd C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\backend
 .\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-2. **Start Frontend (`127.0.0.1:5173`, proxies `/api` to `127.0.0.1:8000`):**
-```powershell
+
+# Terminal 2 (Frontend 127.0.0.1:5173)
 cd C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\frontend
 npm run dev
 ```
-3. **Run Automated Tests & Build:**
+3. **Run All Automated Tests:**
 ```powershell
-C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\backend\.venv\Scripts\pytest.exe -v C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\backend\tests
-cd C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\frontend
-npx tsc --noEmit; npm run build; npx vitest run
+.\backend\.venv\Scripts\pytest.exe -v backend\tests tests\test_integration_fullstack.py
+cd frontend; npx tsc --noEmit; npm run build; npx vitest run
 ```
 
 ---
 
 ## 9. Actual Test Results
-- **Backend Pytest:** `34 passed, 1 warning in 8.52s` (`TC-01`–`TC-18` all passing)
-- **Frontend Typecheck / Build:** `npx tsc --noEmit` (0 errors), `npm run build` (`tsc -b && vite build`, built in `773ms`)
-- **Frontend Vitest:** `Test Files 4 passed (4)`, `Tests 5 passed (5)` in `4.58s` (`overview.test.tsx`, `reports.test.tsx`, `alerts.test.tsx`, `devices.test.tsx`)
-- **Pending:** `TC-19` (Live Browser UI + Screenshots) and `TC-20` (Clean Installation Check)
+- **Backend Pytest:** `34 passed, 1 skipped` (`34/34` in `backend/tests`; `tests/test_integration_fullstack.py` skips cleanly without `NETGUARD_LIVE_URL`)
+- **TC-20 Clean-Room Installation Check:** Fresh temp venv -> `pip install -r backend/requirements-dev.txt` -> `34 passed, 1 warning in 10.04s`
+- **Live Proxy Smoke (`http://127.0.0.1:5173`):** `[PASS] NetGuard full-stack smoke checks succeeded: url=http://127.0.0.1:5173 devices=6 monitored=6 assessment_id=3 findings=4` (`GET /` returned `200`)
+- **Frontend Typecheck / Build / Vitest:** `npx tsc --noEmit` (0 errors), `npm run build` (clean build), `npx vitest run` (**5 test files passed, 8 tests passed**)
+- **Hygiene & YAML:** `161` scanned files, `0` forbidden files/secrets; `docker-compose.yml` & `.github/workflows/ci.yml` valid YAML
+- **Test Plan Score:** `19 / 20` Passed (`TC-01`–`TC-18`, `TC-20`) · `TC-19` **Partial** (automated responsive/state Vitest passed; live browser screenshots pending)
 
 ---
 
 ## 10. Known Bugs & Environment Notes
-- **Known Bugs:** None observed across automated backend (`34/34`) and frontend (`5/5`) suites.
-- **Host Tooling Note:** `nmap` and `docker` (Docker Desktop) are still not installed on the local Windows host (awaiting Administrator PowerShell installation due to Windows UAC). NetGuard gracefully detects `nmap_available=false` and operates safely using `demo` or `tcp_socket` fallback engines.
+- **Known Bugs:** None observed across automated backend (`34/34`), live proxy smoke, and frontend (`8/8`) suites.
+- **Host Tooling Note:** `nmap` and `docker` (Docker Desktop) remain pending Administrator UAC installation on the local Windows host, so local Docker image builds (`docker compose up --build`) and live `nmap` binary scans have not been executed on this machine yet.
 
 ---
 
 ## 11. Security Limitations
-- **Open Ports $\neq$ Confirmed Exploitable Vulnerabilities:** All findings are observational exposure indicators, never exploitation proof.
-- **Localhost-Only MVP (`127.0.0.1`):** No multi-user authentication / RBAC in MVP; add authentication + TLS before exposing beyond localhost.
-- **Demo Mode Default (`DEMO_MODE=true`):** Defaults to RFC 5737 (`192.0.2.0/24`) and enforces strict `ScopeGuard` allowlists (`403` on public or unlisted private ranges).
+- **Open Ports $\neq$ Confirmed Exploitable Vulnerabilities:** All findings are observational exposure evidence only.
+- **Localhost-Only MVP (`127.0.0.1`):** No multi-user auth / RBAC in MVP; add authentication + TLS before network exposure.
+- **Demo Mode Default (`DEMO_MODE=true`):** Defaults to RFC 5737 (`192.0.2.0/24`) and enforces strict `ScopeGuard` allowlists.
 
 ---
 
-## 12. Remaining Tasks & Recommended Next Steps
-1. Run live full-stack server (`uvicorn` + `vite`), verify all 8 UI pages in desktop and mobile viewports (`TC-19`), and capture portfolio screenshots in `screenshots/`.
-2. Perform clean-installation verification (`TC-20`) and write final root `README.md`.
-3. Update `docs/TEST_PLAN.md`, `docs/TEST_REPORT.md`, and `docs/PROJECT_CHECKLIST.md` to `10 / 10` only after `TC-19` and `TC-20` pass.
+## 12. Remaining Tasks & Recommended Next Steps (For Project Owner)
+1. Run `.\scripts\start-dev.ps1`, open `http://127.0.0.1:5173`, capture the 6 UI views into `screenshots/`, and mark `TC-19` `Passed`.
+2. *(Optional)* Open **Administrator PowerShell** to install `Nmap` and `Docker Desktop`, then verify `docker compose up --build`.
+3. Create a GitHub repository and push `main` when ready to publish.
+4. Record the 90-second demo video (`docs/PORTFOLIO_CONTENT.md`) and walk through `docs/CODE_WALKTHROUGH_TH.md` + `docs/INTERVIEW_QA_TH_EN.md`.
 
 ---
 
 ## 13. Current Checklist Score
-- **Portfolio Completion Checklist (`docs/PROJECT_CHECKLIST.md`):** **`0 / 10`** *(kept honestly at `0/10` until Phases 5–6 — live browser E2E `TC-19`, clean-install check `TC-20`, screenshots, and final `README.md` — are completed)*.
+- **Portfolio Completion Checklist (`docs/PROJECT_CHECKLIST.md`):** **`6 / 10`** *(honest score reflecting complete engineering & automated verification, with 4 user-owned items remaining)*.

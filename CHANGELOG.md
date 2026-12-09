@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Implemented `backend/app/assessment/` (`demo_scanner.py`, `nmap_scanner.py` `shell=False`, `tcp_scanner.py`, `discovery.py`, `risk_rules.py`, `rate_limiter.py`, `engine.py`) and `/api/v1/assessments/*`, `/api/v1/findings/*`, `/api/v1/reports/{summary,export/csv}` (8-section summary + formula-safe CSV exports).
 - **Phase 4 Frontend Dashboard (`frontend/`):**
   - Built React 19 + TypeScript + Tailwind CSS v4 + Recharts SPA across all 8 views (`Overview`, `Devices`, `Network Monitoring`, `Security Assessment`, `Alerts`, `Reports` with `@media print`, `Audit Logs`, `Settings`), persistent `DEMO DATA MODE (RFC 5737)` badge, and Vitest suite (`4` files, `5` tests passing).
-- **Verification & Documentation (`docs/` & `backend/tests/`):**
-  - Expanded backend pytest suite to **34 passed, 0 failed** covering `TC-01`–`TC-18` (with `TC-19` and `TC-20` remaining pending for Phases 5–6).
-  - Updated `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `LIMITATIONS.md`, `ROADMAP.md`, `TEST_PLAN.md`, `TEST_REPORT.md`, and `HANDOVER.md`.
+- **Phases 5–6 DevOps, Full-Stack Integration & Portfolio Documentation:**
+  - Added containerization and CI/CD configs (`backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`, `.github/workflows/ci.yml`), Windows dev launcher (`scripts/start-dev.ps1`), and live proxy smoke test (`tests/test_integration_fullstack.py`).
+  - Added responsive mobile drawer and UI-state Vitest coverage (`frontend/src/__tests__/responsive_and_states.test.tsx`), bringing frontend verification to **5 test files / 8 tests passed**.
+  - Executed clean-room installation verification (`TC-20`: **34 passed** in fresh temp venv) and live full-stack proxy smoke check against `http://127.0.0.1:5173` (`[PASS]`).
+  - Completed the 18-file documentation suite: added `README.md`, `INSTALLATION_GUIDE.md`, `USER_GUIDE.md`, `PORTFOLIO_CONTENT.md`, `CODE_WALKTHROUGH_TH.md`, and `INTERVIEW_QA_TH_EN.md`; updated `TEST_PLAN.md` (`19/20` Passed, `TC-19` Partial), `TEST_REPORT.md`, `PROJECT_CHECKLIST.md` (`6/10` honest score), `ROADMAP.md`, and `HANDOVER.md`.

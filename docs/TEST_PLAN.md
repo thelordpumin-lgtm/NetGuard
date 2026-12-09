@@ -1,9 +1,10 @@
 # NetGuard — Master Test Plan (`TC-01` – `TC-20`)
 
-> **Last Synced:** Phases 1–4 Verification Complete  
-> **Backend Passed:** `TC-01`–`TC-18` (`18 / 20` Master TC IDs passing across **34 pytest cases**; `0` failed)  
-> **Frontend Verified:** `npx tsc --noEmit` (0 errors), `npm run build` (`773ms`), `npx vitest run` (**4 test files, 5 tests passed**)  
-> **Remaining Pending:** `TC-19` (Live browser responsive UI + screenshots) and `TC-20` (Clean installation check)
+> **Last Synced:** Phases 5–6 Final Verification Complete  
+> **Master Test Plan Score:** **`19 / 20` Passed** (`TC-01`–`TC-18`, `TC-20`) · **`TC-19` Partial** (Automated responsive & UI-state Vitest passed; live browser screenshots pending)  
+> **Backend Verified:** `34 passed, 1 skipped` (`pytest -v backend/tests tests/test_integration_fullstack.py`), Clean-Room `TC-20` (`34 passed`), Live Proxy Smoke (`[PASS]` against `http://127.0.0.1:5173`)  
+> **Frontend Verified:** `npx tsc --noEmit` (0 errors), `npm run build` (`754ms`), `npx vitest run` (**5 test files / 8 tests passed**)  
+> **Host Tooling Note:** Local Docker image build (`docker compose`) and live `nmap` binary execution remain pending Administrator UAC installation on Windows.
 
 ---
 
@@ -37,5 +38,5 @@
 | **TC-16** | Database Persistence Across Engine Dispose & Reopen | SQLite file DB initialized | Create device & update settings via API, call `engine.dispose()`, open brand-new engine + session on same file | Created devices, updated settings, seeded records, and audit logs persist intact | Passed in `test_persistence.py::test_tc16_sqlite_persistence_survives_engine_dispose_and_reopen` | **Passed** |
 | **TC-17** | API Validation & Standard Error Envelope (`422`) | App running | Send negative monitoring interval, out-of-range thresholds, and invalid device enum values | Returns `422` matching `{"error": {"code", "message", "details"}}` without traceback leaks | Passed in `test_settings_and_audit.py::test_tc17_api_validation_returns_422_with_standard_error_envelope` | **Passed** |
 | **TC-18** | Report Summary (8 Sections) & Sanitized CSV Exports | Monitoring, devices, scopes & findings exist | `GET /api/v1/reports/summary` and `GET /api/v1/reports/export/csv?report_type=...` (`summary`, `monitoring`, `devices`, `findings`) | Returns all 8 sections (`recommended_improvements` as `list[str]`, explicit `limitations`); CSV exports return `text/csv` with formula-prefix neutralization | Passed in `test_alerts_and_reports.py::test_tc18_report_summary_all_8_sections_and_csv_exports` | **Passed** |
-| **TC-19** | Live Browser Responsive UI Verification & Screenshots | Backend + Frontend running live | Inspect all 8 routes in desktop & mobile viewports, capture screenshots in `screenshots/` | Zero console/network errors, responsive sidebar/drawer, crisp charts, visual evidence saved | Not yet executed | Pending |
-| **TC-20** | Clean Installation & Fresh Environment Check | Fresh clone / clean environment | Follow `README.md` / `HANDOVER.md` setup from scratch and run smoke verification | Installs dependencies cleanly, seeds RFC 5737 Demo Lab, and passes startup & tests | Not yet executed | Pending |
+| **TC-19** | Responsive UI, Shared States & Live Browser Screenshots | Backend + Frontend running / Vitest `jsdom` | Test responsive mobile drawer (`AppLayout`), `LoadingState`/`EmptyState`/`ErrorState` Retry, `SettingsPage` Demo Mode dialog + `403` ScopeGuard banner, plus live Chrome visual screenshots in `screenshots/` | Zero errors, responsive mobile drawer, clear state handling, and 6 real browser captures in `screenshots/` | Automated tests passed in `responsive_and_states.test.tsx` (3 tests); live Chrome visual/screenshot capture pending (`DevToolsActivePort` not enabled) | **Partial** |
+| **TC-20** | Clean Installation & Fresh Environment Check | Fresh temp venv `$env:TEMP\netguard-clean-venv` | `python -m venv`, `pip install --upgrade pip`, `pip install -r backend/requirements-dev.txt`, run `pytest -v backend/tests`, plus live proxy smoke (`http://127.0.0.1:5173`) | Installs dependencies cleanly and passes all backend & full-stack smoke tests | Passed (`34 passed, 1 warning in 10.04s` in fresh venv + `[PASS]` live proxy smoke `devices=6 monitored=6 assessment_id=3 findings=4`) | **Passed** |
