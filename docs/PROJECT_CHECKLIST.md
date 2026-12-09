@@ -1,6 +1,6 @@
 # NetGuard — Portfolio Completion Checklist
 
-> **Current Completion:** **`7 / 10`** (Phases 0–6 Engineering, Visual Screenshot Verification & Automated Verification Complete; remaining 3 items are User-gated Actions)
+> **Current Completion:** **`8 / 10`** (Phases 0–6 Engineering, Visual Screenshot Verification, Automated Verification & Public GitHub Publish Complete; remaining 2 items are User-gated Actions)
 
 ---
 
@@ -13,6 +13,6 @@
 - [x] **5. ภาพหน้าจอระบบจริง (`screenshots/`):** เก็บภาพจริงจากเบราว์เซอร์ (Headless Chrome + CDP Mobile Emulation) และตรวจด้วยสายตาครบ 7 ภาพ: `screenshots/01-overview-desktop.png`, `screenshots/02-devices.png`, `screenshots/03-monitoring.png`, `screenshots/04-assessments-findings.png`, `screenshots/05-reports.png`, `screenshots/06-tech-stack.png`, `screenshots/07-mobile-responsive.png` (`390x844`, `scrollWidth === 390px`)
 - [x] **6. ผลการทดสอบระบบ (`docs/TEST_REPORT.md`, `docs/TEST_PLAN.md`):** **20 / 20 Passed (`TC-01`–`TC-20`)** — `34` passed / `1` skipped Backend Pytest, Clean-Room `TC-20` (`34/34`), Live Proxy Smoke `[PASS]`, `6` Files / `13` Tests Vitest, `0` `tsc`/`vite build` errors, และ Live Chrome Desktop/Tablet/Mobile visual check
 - [x] **7. ระบุข้อจำกัดและงานที่ต้องพัฒนาต่อ (`docs/LIMITATIONS.md`, `docs/HANDOVER.md`, `docs/SECURITY_SCOPE.md`):** เปิดเผยข้อจำกัดทางเทคนิคอย่างซื่อสัตย์ (Open ports $\neq$ confirmed vulnerabilities, ICMP/Windows ping limitations, `tcp_socket` fallback, localhost-only MVP, Nmap/Docker Desktop รอ Admin UAC install)
-- [ ] **8. Source Code บน GitHub:** *รอผู้ใช้อนุญาตสร้าง/Publish Remote Repository (`gh` ล็อกอินบัญชี `thelordpumin-lgtm` แล้ว ปัจจุบัน Commit ครบใน Local Git `main` เท่านั้น)*
+- [x] **8. Source Code บน GitHub:** เผยแพร่ Repository สาธารณะเรียบร้อยแล้วที่ [https://github.com/thelordpumin-lgtm/NetGuard](https://github.com/thelordpumin-lgtm/NetGuard) (`branch: main`, `visibility: PUBLIC`) พร้อม CI Workflow และภาพหน้าจอ 7 ภาพครบถ้วน
 - [ ] **9. คลิปสาธิตการใช้งาน:** *มี Demo Video Script 90 วินาทีเตรียมไว้ใน `docs/PORTFOLIO_CONTENT.md` แล้ว รอผู้ใช้อัดคลิปจากเว็บจริง (`http://127.0.0.1:5173/`)*
 - [ ] **10. เจ้าของโปรเจกต์สามารถอธิบายโค้ดและหน้าที่ของตนเองได้:** *มี `docs/CODE_WALKTHROUGH_TH.md` และ `docs/INTERVIEW_QA_TH_EN.md` (30 ข้อ) พร้อมให้เจ้าของโปรเจกต์เรียนทีละบทและตอบคำถามทบทวนจริง (พิมพ์ `"เริ่มติวบทที่ 1"`)*

@@ -3,7 +3,7 @@
 > **Status Legend (ซื่อสัตย์และตรวจสอบได้):**  
 > - **Implemented & Verified:** Core, 10-Table DB, `ScopeGuard`, Monitoring Engine & Scheduler, Assessment Engines & Risk Rules, Alert Deduplication, 8-Section Reports + CSV Exports, React 19 + TS Obsidian-Grid Dashboard (`9` routes incl. `/tech-stack`, `34/34` backend pytest + clean-room `TC-20` `34/34` + live proxy smoke `[PASS]` + `6 files / 13 tests` frontend Vitest + `0` tsc errors + clean Vite build + `20/20` Master Test Cases Passed + `7` Chrome visual screenshots verified across Desktop `1440px`, Tablet `768px`, Mobile `390px`)  
 > - **Implemented / Pending Host Runtime Verification:** Dockerfiles, `docker-compose.yml`, GitHub Actions CI, `scripts/start-dev.ps1` *(Nmap & Docker Desktop awaiting Admin UAC install on Windows host)*  
-> - **Pending User-Gated Actions (`7 / 10` -> `10 / 10`):** Remote GitHub Publish, Demo Video Recording, Owner Code Walkthrough Review
+> - **Pending User-Gated Actions (`8 / 10` -> `10 / 10`):** Demo Video Recording, Owner Code Walkthrough Review
 
 ---
 
@@ -60,7 +60,7 @@ Internal IT teams and network/security learners lack a single, safety-governed t
 - **Frontend Vitest (`npx vitest run`):** **Test Files 6 passed (6)**, **Tests 13 passed (13)** (including responsive mobile drawer, `LoadingState`/`EmptyState`/`ErrorState`, `SettingsPage` Demo Mode/403 tests, `NetworkTopologyHero`, `DeviceDetailDrawer`, `AssessmentsPage` flicker fix, `DevicesPage` debounce, and `TechStackPage`)
 - **Live Chrome Visual Verification (`TC-19` — `20/20` Passed):** Verified Desktop `1440px`, Tablet `768px`, and Mobile `390x844` (`scrollWidth === 390px`, `0px` horizontal overflow) across 7 archived PNGs in `screenshots/`
 - **Secret & File Hygiene:** `161` scanned files, `0` `.env`/`.db`/`.sqlite` files, `0` hardcoded secrets; `docker-compose.yml` & `.github/workflows/ci.yml` valid YAML (`yaml.safe_load`)
-- **Checklist Status:** **`7 / 10`** honest completion (3 user-gated items remaining: GitHub publish, Demo Video recording, Owner Code Walkthrough)
+- **Checklist Status:** **`8 / 10`** honest completion (Public GitHub repository live; 2 user-gated items remaining: Demo Video recording, Owner Code Walkthrough)
 
 ## 12. Limitations
 - Open ports are observational evidence, not proof of exploitable vulnerabilities (no exploit/brute-force/DoS).
@@ -72,7 +72,7 @@ Internal IT teams and network/security learners lack a single, safety-governed t
 End-to-end architecture, safety governance (`ScopeGuard`), 10-table SQLAlchemy schema design, async monitoring & pluggable assessment workflows, alert deduplication, React + TypeScript operational dashboard, Docker/CI configurations, 34 backend + 13 frontend automated tests, Chrome responsive visual verification, and 18-file bilingual technical documentation.
 
 ## 14. GitHub URL
-`(Pending remote publish by user)` — Local Git repository initialized at `C:\Users\thelo\.gemini\antigravity\scratch\NetGuard` on branch `main` (`gh` CLI authenticated as `thelordpumin-lgtm`, awaiting user permission to publish).
+https://github.com/thelordpumin-lgtm/NetGuard *(Public Repository — Branch `main`)*
 
 ## 15. Screenshot Gallery *(7 Live Chrome Verified Captures)*
 Captured from the running `http://127.0.0.1:5173/` stack (`DEMO_MODE=true`) and visually inspected:

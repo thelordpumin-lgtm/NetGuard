@@ -5,7 +5,7 @@
 ![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-34%20Passed-22c55e)
 ![Frontend Tests](https://img.shields.io/badge/Frontend%20Vitest-13%20Passed-22c55e)
 ![Test Plan](https://img.shields.io/badge/Test%20Plan-20%2F20%20Passed-22c55e)
-![Checklist](https://img.shields.io/badge/Portfolio%20Checklist-7%2F10-8CEB34)
+![Checklist](https://img.shields.io/badge/Portfolio%20Checklist-8%2F10-8CEB34)
 ![Python](https://img.shields.io/badge/Python-3.12-3b82f6)
 ![React](https://img.shields.io/badge/React-19-3b82f6)
 
@@ -212,7 +212,7 @@ All 7 views below were captured from the live running Vite + FastAPI stack (`htt
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 7-Day Roadmap across Phases 0–6 with current honest status |
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | 20-case Master Test Plan (`TC-01`–`TC-20`: **20/20 Passed**) |
 | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Verbatim pytest, clean-room TC-20, live proxy smoke, TypeScript, Vite build, Vitest (`13/13`), and Chrome visual verification report |
-| [docs/PROJECT_CHECKLIST.md](docs/PROJECT_CHECKLIST.md) | 10-item Portfolio Completion Checklist (**`7/10`** completed; 3 user-gated items pending) |
+| [docs/PROJECT_CHECKLIST.md](docs/PROJECT_CHECKLIST.md) | 10-item Portfolio Completion Checklist (**`8/10`** completed; 2 user-gated items pending) |
 | [docs/HANDOVER.md](docs/HANDOVER.md) | Section 21 engineering handover document |
 | [docs/PORTFOLIO_CONTENT.md](docs/PORTFOLIO_CONTENT.md) | Resume bullets, CV summary, interview talking points, and demo video script |
 | [docs/CODE_WALKTHROUGH_TH.md](docs/CODE_WALKTHROUGH_TH.md) | Deep Thai code walkthrough across all 13 system sections *(mentor-writer)* |

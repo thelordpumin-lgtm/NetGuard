@@ -3,8 +3,8 @@
 ---
 
 ## 1. Current Project Status
-- **Current Phase:** **Phases 0–6 Engineering, UI Visual Verification & Documentation Sync Complete (`7 / 10` Portfolio Checklist)**
-- **Summary:** Backend, Monitoring Engine + Async Scheduler, Pluggable Assessment Engines, Alert Deduplication, 8-Section Reports + CSV Exports, React 19 + TypeScript Obsidian-Grid Dashboard (`9` routes incl. `/tech-stack`), 3 post-redesign UI visual layout fixes verified across Desktop `1440px` / Tablet `768px` / Mobile `390px` with **7 archived screenshots**, Docker/CI configs, Dev Launcher (`scripts/start-dev.ps1`), Full-Stack Smoke Test, Clean-Room Installation (`TC-20`), **`20/20` Critical Test Cases Passed**, and 18-file Technical + Portfolio Documentation เสร็จสมบูรณ์และพร้อมใช้งานจริงแล้ว
+- **Current Phase:** **Phases 0–6 Engineering, UI Visual Verification, Public GitHub Publish & Documentation Sync Complete (`8 / 10` Portfolio Checklist)**
+- **Summary:** Backend, Monitoring Engine + Async Scheduler, Pluggable Assessment Engines, Alert Deduplication, 8-Section Reports + CSV Exports, React 19 + TypeScript Obsidian-Grid Dashboard (`9` routes incl. `/tech-stack`), 3 post-redesign UI visual layout fixes verified across Desktop `1440px` / Tablet `768px` / Mobile `390px` with **7 archived screenshots**, Public GitHub Repository (`https://github.com/thelordpumin-lgtm/NetGuard`), Docker/CI configs, Dev Launcher (`scripts/start-dev.ps1`), Full-Stack Smoke Test, Clean-Room Installation (`TC-20`), **`20/20` Critical Test Cases Passed**, and 18-file Technical + Portfolio Documentation เสร็จสมบูรณ์และพร้อมใช้งานจริงแล้ว
 
 ---
 
@@ -22,10 +22,9 @@
 
 ---
 
-## 3. Incomplete / User-Gated Items (Remaining `3 / 10` Checklist)
-1. **GitHub Remote Publish:** สร้าง/Publish Repository ขึ้น GitHub เมื่อผู้ใช้พร้อม (`gh` ล็อกอินบัญชี `thelordpumin-lgtm` แล้ว ปัจจุบัน commit บน Local Git `main` เท่านั้น)
-2. **Demo Video Recording:** อัดคลิปสาธิต 90 วินาทีจากเว็บจริง `http://127.0.0.1:5173/` ตาม Script ใน `docs/PORTFOLIO_CONTENT.md`
-3. **Owner Code Walkthrough Mastery:** ทบทวน `docs/CODE_WALKTHROUGH_TH.md` และฝึกตอบคำถามจาก `docs/INTERVIEW_QA_TH_EN.md` ด้วยตนเองร่วมกับผู้ช่วย (พิมพ์ `"เริ่มติวบทที่ 1"`)
+## 3. Incomplete / User-Gated Items (Remaining `2 / 10` Checklist)
+1. **Demo Video Recording:** อัดคลิปสาธิต 90 วินาทีจากเว็บจริง `http://127.0.0.1:5173/` ตาม Script ใน `docs/PORTFOLIO_CONTENT.md`
+2. **Owner Code Walkthrough Mastery:** ทบทวน `docs/CODE_WALKTHROUGH_TH.md` และฝึกตอบคำถามจาก `docs/INTERVIEW_QA_TH_EN.md` ด้วยตนเองร่วมกับผู้ช่วย (พิมพ์ `"เริ่มติวบทที่ 1"`)
 
 ---
 
@@ -118,12 +117,11 @@ cd frontend; npx tsc --noEmit; npm run build; npx vitest run
 ---
 
 ## 12. Remaining Tasks & Recommended Next Steps (For Project Owner)
-1. Authorize GitHub repository creation and push `main` (`"อนุญาตสร้างและ Push ขึ้น GitHub (Public หรือ Private)"`) -> advances Checklist to **`8/10`**.
-2. Complete interactive Code Walkthrough & Interview Q&A review (`"เริ่มติวบทที่ 1"`, referencing `docs/CODE_WALKTHROUGH_TH.md` & `docs/INTERVIEW_QA_TH_EN.md`) -> advances Checklist to **`9/10`**.
-3. Record the 90-second demo video from live `http://127.0.0.1:5173/` following `docs/PORTFOLIO_CONTENT.md` -> reaches **`10/10`**.
-4. *(Optional)* Open **Administrator PowerShell** to install `Nmap` and `Docker Desktop`, then verify `docker compose up --build`.
+1. Complete interactive Code Walkthrough & Interview Q&A review (`"เริ่มติวบทที่ 1"`, referencing `docs/CODE_WALKTHROUGH_TH.md` & `docs/INTERVIEW_QA_TH_EN.md`) -> advances Checklist to **`9/10`**.
+2. Record the 90-second demo video from live `http://127.0.0.1:5173/` following `docs/PORTFOLIO_CONTENT.md` -> reaches **`10/10`**.
+3. *(Optional)* Open **Administrator PowerShell** to install `Nmap` and `Docker Desktop`, then verify `docker compose up --build`.
 
 ---
 
 ## 13. Current Checklist Score
-- **Portfolio Completion Checklist (`docs/PROJECT_CHECKLIST.md`):** **`7 / 10`** *(honest score backed by verified code, `20/20` passing test cases, 7 inspected screenshots, and 18 synced docs — with 3 user-gated items remaining)*.
+- **Portfolio Completion Checklist (`docs/PROJECT_CHECKLIST.md`):** **`8 / 10`** *(honest score backed by verified code, `20/20` passing test cases, 7 inspected screenshots, public GitHub repo `https://github.com/thelordpumin-lgtm/NetGuard`, and 18 synced docs — with 2 user-gated items remaining)*.

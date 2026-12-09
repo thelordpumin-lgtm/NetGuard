@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added containerization and CI/CD configs (`backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`, `.github/workflows/ci.yml`), Windows dev launcher (`scripts/start-dev.ps1`), and live proxy smoke test (`tests/test_integration_fullstack.py`).
   - Added responsive mobile drawer and UI-state Vitest coverage (`frontend/src/__tests__/responsive_and_states.test.tsx`), bringing frontend verification to **5 test files / 8 tests passed**.
   - Executed clean-room installation verification (`TC-20`: **34 passed** in fresh temp venv) and live full-stack proxy smoke check against `http://127.0.0.1:5173` (`[PASS]`).
-  - Completed all 18-file documentation deliverables, updated `README.md` with 7 embedded live screenshots, synced `TEST_PLAN.md` & `TEST_REPORT.md` (`20/20` Critical Test Cases Passed, including `TC-19` Chrome Desktop `1440px`, Tablet `768px`, and Mobile `390x844` CDP emulation verification), and advanced `PROJECT_CHECKLIST.md` honestly to **`7/10`**.
+  - Completed all 18-file documentation deliverables, updated `README.md` with 7 embedded live screenshots, synced `TEST_PLAN.md` & `TEST_REPORT.md` (`20/20` Critical Test Cases Passed, including `TC-19` Chrome Desktop `1440px`, Tablet `768px`, and Mobile `390x844` CDP emulation verification), published public GitHub repository `https://github.com/thelordpumin-lgtm/NetGuard` (`main`), and advanced `PROJECT_CHECKLIST.md` honestly to **`8/10`**.
 
 ### Fixed
 - **Visual Layout & Responsive Fixes (`frontend/`):**
