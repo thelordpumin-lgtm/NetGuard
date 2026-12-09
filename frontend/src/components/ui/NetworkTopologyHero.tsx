@@ -152,7 +152,7 @@ export function NetworkTopologyHero({
           <span className="tabular-mono text-zinc-200">{totalDevices}</span> Assets
         </span>
 
-        <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <h2 className="mt-3 text-xl font-bold tracking-tight text-white sm:text-3xl">
           Ensuring Your Network&apos;s <span className="text-[#8CEB34]">Safety</span>
         </h2>
 
@@ -162,12 +162,12 @@ export function NetworkTopologyHero({
         </p>
 
         {/* Dual-Pill Capsule */}
-        <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#12151B] p-1.5 shadow-xl">
+        <div className="mt-5 flex w-full flex-col items-stretch justify-center gap-1.5 rounded-2xl border border-white/10 bg-[#12151B] p-1.5 shadow-xl sm:inline-flex sm:w-auto sm:flex-row sm:items-center sm:rounded-full">
           <button
             type="button"
             onClick={onRunMonitoring}
             disabled={runningCheck}
-            className="inline-flex items-center gap-2 rounded-full bg-[#8CEB34] px-4 py-2 text-xs font-semibold text-[#060709] transition-colors hover:bg-[#9EF24B] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#8CEB34] px-4 py-2 text-xs font-semibold text-[#060709] transition-colors hover:bg-[#9EF24B] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             {runningCheck ? 'Running Check...' : 'Run Monitoring Check'}
@@ -175,7 +175,7 @@ export function NetworkTopologyHero({
 
           <Link
             to="/assessments"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0A0C10] px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-white"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#0A0C10] px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-white"
           >
             Security Assessment
             <ArrowRight className="h-3.5 w-3.5 text-[#8CEB34]" />
@@ -186,7 +186,7 @@ export function NetworkTopologyHero({
       {/* Circuit-Trace Padlock Core Hub + Clickable Device Nodes */}
       <div className="relative z-10 mt-7 grid grid-cols-1 items-center gap-4 md:grid-cols-12">
         {/* Left 3 Device Nodes */}
-        <div className="space-y-2.5 md:col-span-4">
+        <div className="min-w-0 space-y-2.5 md:col-span-4">
           {leftNodes.length > 0 ? (
             leftNodes.map((device) => renderDeviceNode(device, 'left'))
           ) : (
@@ -197,7 +197,7 @@ export function NetworkTopologyHero({
         </div>
 
         {/* Center Circuit Traces & Brushed Metallic Padlock Hub */}
-        <div className="relative flex flex-col items-center justify-center py-2 md:col-span-4">
+        <div className="relative flex min-w-0 flex-col items-center justify-center py-2 md:col-span-4">
           {/* 45-degree SVG Circuit Traces (Desktop) */}
           <svg
             aria-hidden="true"
@@ -338,7 +338,7 @@ export function NetworkTopologyHero({
         </div>
 
         {/* Right 3 Device Nodes */}
-        <div className="space-y-2.5 md:col-span-4">
+        <div className="min-w-0 space-y-2.5 md:col-span-4">
           {rightNodes.length > 0 ? (
             rightNodes.map((device) => renderDeviceNode(device, 'right'))
           ) : (

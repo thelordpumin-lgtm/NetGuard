@@ -137,7 +137,8 @@ export function PacketLossChart({
               strokeDasharray="4 4"
               label={{
                 value: `Threshold: ${thresholdPct}%`,
-                position: 'insideTopRight',
+                position: 'top',
+                dy: -4,
                 fill: '#FB7185',
                 fontSize: 10,
               }}

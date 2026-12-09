@@ -8,15 +8,98 @@ import { extractErrorMessage, formatTimestamp, getTimeRangeBounds } from '../uti
 
 type TimeRangeKey = '1h' | '6h' | '24h' | '7d' | 'all'
 
-function renderSummaryEntries(obj: Record<string, unknown>): Array<[string, string]> {
+type SummaryEntry = {
+  label: string
+  value: string | null
+  breakdown: Array<[string, string]> | null
+}
+
+function formatKeyLabel(key: string): string {
+  return key.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+function renderSummaryEntries(obj: Record<string, unknown>): SummaryEntry[] {
   return Object.entries(obj).map(([key, val]) => {
-    const label = key
-      .replace(/_/g, ' ')
-      .replace(/\b\w/g, (char) => char.toUpperCase())
-    if (val === null || val === undefined) return [label, 'N/A']
-    if (typeof val === 'object') return [label, JSON.stringify(val)]
-    return [label, String(val)]
+    const label = formatKeyLabel(key)
+    if (val === null || val === undefined) {
+      return { label, value: 'N/A', breakdown: null }
+    }
+    if (typeof val === 'object' && !Array.isArray(val)) {
+      const pairs = Object.entries(val as Record<string, unknown>).map(([subKey, subVal]) => [
+        formatKeyLabel(subKey),
+        subVal === null || subVal === undefined ? 'N/A' : String(subVal),
+      ]) as Array<[string, string]>
+      if (pairs.length === 0) {
+        return { label, value: 'None', breakdown: null }
+      }
+      return { label, value: null, breakdown: pairs }
+    }
+    return { label, value: String(val), breakdown: null }
   })
+}
+
+function SummaryDefinitionList({ entries }: { entries: SummaryEntry[] }) {
+  return (
+    <dl className="mt-3 space-y-2.5 text-xs">
+      {entries.map((entry) =>
+        entry.breakdown ? (
+          <div key={entry.label} className="space-y-1.5 pt-1">
+            <dt className="print-text-muted text-zinc-400">{entry.label}</dt>
+            <dd className="flex flex-wrap gap-1.5">
+              {entry.breakdown.map(([subLabel, subVal]) => (
+                <span
+                  key={subLabel}
+                  className="print-surface print-text-dark inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#0B0D11] px-2.5 py-0.5 text-[11px] font-medium text-zinc-200"
+                >
+                  <span className="print-text-muted text-zinc-400">{subLabel}:</span>
+                  <span className="tabular-mono font-semibold text-white">{subVal}</span>
+                </span>
+              ))}
+            </dd>
+          </div>
+        ) : (
+          <div key={entry.label} className="flex items-center justify-between gap-2">
+            <dt className="print-text-muted text-zinc-400">{entry.label}</dt>
+            <dd className="print-text-dark tabular-mono font-semibold text-white">{entry.value}</dd>
+          </div>
+        ),
+      )}
+    </dl>
+  )
+}
+
+function SummaryMetricCards({ entries }: { entries: SummaryEntry[] }) {
+  return (
+    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {entries.map((entry) => (
+        <div
+          key={entry.label}
+          className={`print-surface min-w-0 rounded-xl border border-white/[0.08] bg-[#0B0D11] p-3.5 ${
+            entry.breakdown ? 'col-span-2 sm:col-span-2' : ''
+          }`}
+        >
+          <p className="print-text-muted text-[11px] text-zinc-400">{entry.label}</p>
+          {entry.breakdown ? (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {entry.breakdown.map(([subLabel, subVal]) => (
+                <span
+                  key={subLabel}
+                  className="print-surface print-text-dark inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#12151B] px-2.5 py-0.5 text-[11px] font-medium text-zinc-200"
+                >
+                  <span className="print-text-muted text-zinc-400">{subLabel}:</span>
+                  <span className="tabular-mono font-semibold text-white">{subVal}</span>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="print-text-dark tabular-mono mt-1 text-base font-bold text-white">
+              {entry.value}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function ReportsPage() {
@@ -213,46 +296,27 @@ export function ReportsPage() {
 
           {/* 3, 4, 5 Summary Grids */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+            <section className="print-surface print-break-avoid min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
               <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
                 3. Device Inventory Summary
               </h3>
-              <dl className="mt-3 space-y-2.5 text-xs">
-                {renderSummaryEntries(report.device_inventory_summary).map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between gap-2">
-                    <dt className="print-text-muted text-zinc-400">{k}</dt>
-                    <dd className="print-text-dark tabular-mono font-semibold text-white">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <SummaryDefinitionList
+                entries={renderSummaryEntries(report.device_inventory_summary)}
+              />
             </section>
 
-            <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+            <section className="print-surface print-break-avoid min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
               <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
                 4. Availability Summary
               </h3>
-              <dl className="mt-3 space-y-2.5 text-xs">
-                {renderSummaryEntries(report.availability_summary).map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between gap-2">
-                    <dt className="print-text-muted text-zinc-400">{k}</dt>
-                    <dd className="print-text-dark tabular-mono font-semibold text-white">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <SummaryDefinitionList entries={renderSummaryEntries(report.availability_summary)} />
             </section>
 
-            <section className="print-surface print-break-avoid rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+            <section className="print-surface print-break-avoid min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
               <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
                 5. Performance Metrics
               </h3>
-              <dl className="mt-3 space-y-2.5 text-xs">
-                {renderSummaryEntries(report.performance_metrics).map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between gap-2">
-                    <dt className="print-text-muted text-zinc-400">{k}</dt>
-                    <dd className="print-text-dark tabular-mono font-semibold text-white">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <SummaryDefinitionList entries={renderSummaryEntries(report.performance_metrics)} />
             </section>
           </div>
 
@@ -261,19 +325,7 @@ export function ReportsPage() {
             <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
               6. Security Findings Summary
             </h3>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {renderSummaryEntries(report.security_findings_summary).map(([k, v]) => (
-                <div
-                  key={k}
-                  className="print-surface rounded-xl border border-white/[0.08] bg-[#0B0D11] p-3.5"
-                >
-                  <p className="print-text-muted text-[11px] text-zinc-400">{k}</p>
-                  <p className="print-text-dark tabular-mono mt-1 text-base font-bold text-white">
-                    {v}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <SummaryMetricCards entries={renderSummaryEntries(report.security_findings_summary)} />
 
             {report.findings.length > 0 && (
               <div className="overflow-x-auto">
@@ -319,19 +371,7 @@ export function ReportsPage() {
             <h3 className="print-text-dark text-sm font-semibold text-[#8CEB34]">
               7. Active Alerts Summary
             </h3>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {renderSummaryEntries(report.active_alerts_summary).map(([k, v]) => (
-                <div
-                  key={k}
-                  className="print-surface rounded-xl border border-white/[0.08] bg-[#0B0D11] p-3.5"
-                >
-                  <p className="print-text-muted text-[11px] text-zinc-400">{k}</p>
-                  <p className="print-text-dark tabular-mono mt-1 text-base font-bold text-white">
-                    {v}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <SummaryMetricCards entries={renderSummaryEntries(report.active_alerts_summary)} />
           </section>
 
           {/* 8. Recommended Improvements & Technical Limitations */}

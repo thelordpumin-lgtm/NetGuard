@@ -1,9 +1,9 @@
 # NetGuard — Portfolio Content & Career Presentation Kit (Section 18)
 
 > **Status Legend (ซื่อสัตย์และตรวจสอบได้):**  
-> - **Implemented & Verified:** Core, 10-Table DB, `ScopeGuard`, Monitoring Engine & Scheduler, Assessment Engines & Risk Rules, Alert Deduplication, 8-Section Reports + CSV Exports, React 19 + TS Dashboard (`34/34` backend pytest + clean-room `TC-20` `34/34` + live proxy smoke `[PASS]` + `5 files / 8 tests` frontend Vitest + `0` tsc errors + clean Vite build)  
+> - **Implemented & Verified:** Core, 10-Table DB, `ScopeGuard`, Monitoring Engine & Scheduler, Assessment Engines & Risk Rules, Alert Deduplication, 8-Section Reports + CSV Exports, React 19 + TS Obsidian-Grid Dashboard (`9` routes incl. `/tech-stack`, `34/34` backend pytest + clean-room `TC-20` `34/34` + live proxy smoke `[PASS]` + `6 files / 13 tests` frontend Vitest + `0` tsc errors + clean Vite build + `20/20` Master Test Cases Passed + `7` Chrome visual screenshots verified across Desktop `1440px`, Tablet `768px`, Mobile `390px`)  
 > - **Implemented / Pending Host Runtime Verification:** Dockerfiles, `docker-compose.yml`, GitHub Actions CI, `scripts/start-dev.ps1` *(Nmap & Docker Desktop awaiting Admin UAC install on Windows host)*  
-> - **Pending User / Live Browser Actions:** Live Chrome visual/screenshot capture (`TC-19` Partial — automated responsive & UI-state tests pass, live screenshots in `screenshots/` pending), Remote GitHub Publish, Demo Video Recording, Owner Code Walkthrough Review
+> - **Pending User-Gated Actions (`7 / 10` -> `10 / 10`):** Remote GitHub Publish, Demo Video Recording, Owner Code Walkthrough Review
 
 ---
 
@@ -26,8 +26,8 @@ Internal IT teams and network/security learners lack a single, safety-governed t
 4. Provide portfolio-ready documentation, reproducible tests, and clear limitation disclosures.
 
 ## 6. Key Features
-- **Implemented & Verified:** Device Inventory CRUD (`409` duplicate IP guard, MAC normalization), `asyncio` Monitoring Scheduler & Probers (`demo`, `icmp`, `tcp`), Availability/Latency/Packet-Loss/Jitter analytics, Server-side `ScopeGuard` (`403`/`422` + persisted audit logs), Pluggable Assessment Engines (`demo`, `tcp_socket`, `nmap` `shell=False`) with `429` rate-limiting & `504` timeout bounds, Rule-based Risk Classification (`high`/`medium`/`low`/`informational`), Alert Deduplication (`dedup_key`, `occurrence_count`), 8-Section Reports + Print CSS + Formula-safe CSV exports, React 19 Dark-Theme Dashboard (`8` views + `DEMO DATA MODE (RFC 5737)` badge).
-- **Pending Verification:** Live Chrome browser visual/screenshot capture (`TC-19` live screenshots) and local Docker build / live Nmap binary execution (pending Admin UAC installation).
+- **Implemented & Verified:** Device Inventory CRUD (`409` duplicate IP guard, MAC normalization), `asyncio` Monitoring Scheduler & Probers (`demo`, `icmp`, `tcp`), Availability/Latency/Packet-Loss/Jitter analytics, Server-side `ScopeGuard` (`403`/`422` + persisted audit logs), Pluggable Assessment Engines (`demo`, `tcp_socket`, `nmap` `shell=False`) with `429` rate-limiting & `504` timeout bounds, Rule-based Risk Classification (`high`/`medium`/`low`/`informational`), Alert Deduplication (`dedup_key`, `occurrence_count`), 8-Section Reports + Print CSS + Formula-safe CSV exports, React 19 Obsidian-Grid Dashboard (`9` views incl. `/tech-stack`, `NetworkTopologyHero`, `DeviceDetailDrawer`, `Auto-Refresh`, and `DEMO DATA MODE (RFC 5737)` badge).
+- **Pending Host Runtime Verification:** Local Docker build and live Nmap binary execution (pending Admin UAC installation).
 
 ## 7. Tech Stack
 - **Backend:** Python 3.12.5, FastAPI 0.166.0, SQLAlchemy 2.1.10, Pydantic 2.14.4, Uvicorn 0.56.0, SQLite WAL (PostgreSQL-ready), Pytest 9.2.0, HTTPX 0.29.0
@@ -56,10 +56,11 @@ Internal IT teams and network/security learners lack a single, safety-governed t
 - **Backend Pytest (`pytest -v backend/tests tests/test_integration_fullstack.py`):** **34 passed, 1 skipped** (`34/34` in `backend/tests`, `TC-01`–`TC-18` passing)
 - **Clean-Room Installation Check (`TC-20`):** Fresh temp venv -> `pip install -r backend/requirements-dev.txt` -> **34 passed, 1 warning in 10.04s**
 - **Live Full-Stack Proxy Integration (`http://127.0.0.1:5173`):** `[PASS] NetGuard full-stack smoke checks succeeded: url=http://127.0.0.1:5173 devices=6 monitored=6 assessment_id=3 findings=4` (`GET /` returned `200`)
-- **Frontend Build & Typecheck:** `npx tsc --noEmit` (0 errors), `npm run build` (`tsc -b && vite build`, clean production bundle)
-- **Frontend Vitest (`npx vitest run`):** **Test Files 5 passed (5)**, **Tests 8 passed (8)** (including responsive mobile drawer + `LoadingState`/`EmptyState`/`ErrorState` + `SettingsPage` Demo Mode/403 tests)
+- **Frontend Build & Typecheck:** `npx tsc --noEmit` (0 errors), `npm run build` (`tsc -b && vite build`, `3.71s`, clean production bundle with 0 chunk warnings)
+- **Frontend Vitest (`npx vitest run`):** **Test Files 6 passed (6)**, **Tests 13 passed (13)** (including responsive mobile drawer, `LoadingState`/`EmptyState`/`ErrorState`, `SettingsPage` Demo Mode/403 tests, `NetworkTopologyHero`, `DeviceDetailDrawer`, `AssessmentsPage` flicker fix, `DevicesPage` debounce, and `TechStackPage`)
+- **Live Chrome Visual Verification (`TC-19` — `20/20` Passed):** Verified Desktop `1440px`, Tablet `768px`, and Mobile `390x844` (`scrollWidth === 390px`, `0px` horizontal overflow) across 7 archived PNGs in `screenshots/`
 - **Secret & File Hygiene:** `161` scanned files, `0` `.env`/`.db`/`.sqlite` files, `0` hardcoded secrets; `docker-compose.yml` & `.github/workflows/ci.yml` valid YAML (`yaml.safe_load`)
-- **Partial / Pending:** `TC-19` is **Partial** (automated Vitest responsive/UI-state tests pass; live Chrome screenshots in `screenshots/` pending real capture)
+- **Checklist Status:** **`7 / 10`** honest completion (3 user-gated items remaining: GitHub publish, Demo Video recording, Owner Code Walkthrough)
 
 ## 12. Limitations
 - Open ports are observational evidence, not proof of exploitable vulnerabilities (no exploit/brute-force/DoS).
@@ -68,19 +69,20 @@ Internal IT teams and network/security learners lack a single, safety-governed t
 - MVP binds to `127.0.0.1` without multi-user RBAC/auth (planned Post-MVP).
 
 ## 13. Personal Contribution
-End-to-end architecture, safety governance (`ScopeGuard`), 10-table SQLAlchemy schema design, async monitoring & pluggable assessment workflows, alert deduplication, React + TypeScript operational dashboard, Docker/CI configurations, 34 backend + 8 frontend automated tests, and 18-file bilingual technical documentation.
+End-to-end architecture, safety governance (`ScopeGuard`), 10-table SQLAlchemy schema design, async monitoring & pluggable assessment workflows, alert deduplication, React + TypeScript operational dashboard, Docker/CI configurations, 34 backend + 13 frontend automated tests, Chrome responsive visual verification, and 18-file bilingual technical documentation.
 
 ## 14. GitHub URL
-`(Pending remote publish by user)` — Local Git repository initialized at `C:\Users\thelo\.gemini\antigravity\scratch\NetGuard` on branch `main`.
+`(Pending remote publish by user)` — Local Git repository initialized at `C:\Users\thelo\.gemini\antigravity\scratch\NetGuard` on branch `main` (`gh` CLI authenticated as `thelordpumin-lgtm`, awaiting user permission to publish).
 
-## 15. Screenshot Gallery *(Pending real capture — `screenshots/` currently has 0 files)*
-Run `.\scripts\start-dev.ps1` locally and save real browser captures into `screenshots/`:
-- `screenshots/01-overview-desktop.png` *(Pending real capture)*
-- `screenshots/02-devices.png` *(Pending real capture)*
-- `screenshots/03-monitoring.png` *(Pending real capture)*
-- `screenshots/04-assessments-findings.png` *(Pending real capture)*
-- `screenshots/05-alerts-reports.png` *(Pending real capture)*
-- `screenshots/06-mobile-responsive.png` *(Pending real capture)*
+## 15. Screenshot Gallery *(7 Live Chrome Verified Captures)*
+Captured from the running `http://127.0.0.1:5173/` stack (`DEMO_MODE=true`) and visually inspected:
+- [screenshots/01-overview-desktop.png](../screenshots/01-overview-desktop.png) — Overview Dashboard & `NetworkTopologyHero` (`1440px`)
+- [screenshots/02-devices.png](../screenshots/02-devices.png) — Device Inventory CRUD (`1440px`)
+- [screenshots/03-monitoring.png](../screenshots/03-monitoring.png) — Network Monitoring & Time-Series Charts (`1440px`)
+- [screenshots/04-assessments-findings.png](../screenshots/04-assessments-findings.png) — Security Assessments & Classified Findings (`1440px`)
+- [screenshots/05-reports.png](../screenshots/05-reports.png) — 8-Section Audit Report & CSV Exports (`1440px`)
+- [screenshots/06-tech-stack.png](../screenshots/06-tech-stack.png) — Tech Stack & Live Runtime Diagnostics (`/tech-stack`, `1440px`)
+- [screenshots/07-mobile-responsive.png](../screenshots/07-mobile-responsive.png) — Mobile Responsive Layout (`390x844` CDP emulation, `scrollWidth === 390px`)
 
 ## 16. Demo Video Script & Video Link
 - **Video Link:** `(Pending user recording)`
@@ -95,11 +97,11 @@ Run `.\scripts\start-dev.ps1` locally and save real browser captures into `scree
 - Engineered a fail-closed server-side **`ScopeGuard`** (`ipaddress`) that enforces RFC 5737 demo boundaries (`192.0.2.0/24`), requires explicit allowlists for RFC 1918 networks, blocks public/reserved IP ranges (`403`), and records rejected attempts in an immutable audit log.
 - Built an `asyncio` monitoring scheduler and pluggable non-offensive assessment runner (`demo`, `tcp_socket`, `nmap` with `shell=False`), enforcing rate limits (`429`), execution timeouts (`504`), and `monitoring_failed` isolation from availability SLAs.
 - Implemented composite `dedup_key` alert deduplication, deterministic risk classification rules against expected service baselines, and an 8-section operational/security report generator with formula-safe CSV exports.
-- Validated reliability and safety controls with **34 Pytest** backend tests, clean-room **TC-20** setup verification, live proxy smoke checks, **8 Vitest** frontend component tests, strict TypeScript typechecking, and zero-secret repository hygiene checks.
+- Validated reliability and safety controls with **34 Pytest** backend tests, clean-room **TC-20** setup verification, live proxy smoke checks, **13 Vitest** frontend component tests, Chrome Desktop/Tablet/Mobile visual verification (**`20/20` Master Test Cases Passed**), strict TypeScript typechecking, and zero-secret repository hygiene checks.
 
 ## 18. CV Description (Compact Paragraph)
 **NetGuard — Defensive Network Monitoring & Authorized Security Assessment Platform** (`Python, FastAPI, SQLAlchemy, SQLite, React, TypeScript, Tailwind CSS, Recharts, Docker`)  
-Built a local-first network observability and authorized port/service auditing suite featuring a 10-table SQLAlchemy schema, `asyncio` monitoring scheduler, pluggable `demo`/`tcp_socket`/`nmap` (`shell=False`) assessment engines, server-side `ScopeGuard` CIDR allowlist enforcement, deduplicated alerting, and an 8-view React + TypeScript dashboard verified by 42 automated tests (34 Pytest, 8 Vitest) plus live proxy integration checks.
+Built a local-first network observability and authorized port/service auditing suite featuring a 10-table SQLAlchemy schema, `asyncio` monitoring scheduler, pluggable `demo`/`tcp_socket`/`nmap` (`shell=False`) assessment engines, server-side `ScopeGuard` CIDR allowlist enforcement, deduplicated alerting, and a 9-view React + TypeScript dashboard verified by 47 automated tests (34 Pytest, 13 Vitest), live proxy integration checks, and cross-viewport browser visual verification (`20/20` test cases passed).
 
 ## 19. Interview Summary (30-Second Pitch)
 "NetGuard is a defensive network monitoring and authorized security assessment platform I built to unify host health monitoring and non-offensive port exposure checks in one safety-governed system. The core engineering focus was safety and accuracy: a server-side `ScopeGuard` blocks public IPs and unlisted private ranges with `403` and logs every attempt; monitoring separates probe tool errors (`monitoring_failed`) from real host outages (`offline`) so availability metrics stay accurate; alerts deduplicate automatically; and assessments run bounded with `shell=False` and explicit `Open ports != vulnerabilities` disclosures."

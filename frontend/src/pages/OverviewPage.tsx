@@ -326,7 +326,7 @@ export function OverviewPage() {
 
       {/* 4 Charts Grid */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+        <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
           <h2 className="mb-3 text-sm font-semibold text-zinc-100">Device Status Distribution</h2>
           <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-white/[0.03]" />}>
             <DeviceStatusChart
@@ -338,7 +338,7 @@ export function OverviewPage() {
           </Suspense>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+        <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
           <h2 className="mb-3 text-sm font-semibold text-zinc-100">Latency Trend (ms)</h2>
           {series.length > 0 ? (
             <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-white/[0.03]" />}>
@@ -352,7 +352,7 @@ export function OverviewPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+        <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
           <h2 className="mb-3 text-sm font-semibold text-zinc-100">Packet Loss (%)</h2>
           {series.length > 0 ? (
             <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-white/[0.03]" />}>
@@ -366,7 +366,7 @@ export function OverviewPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+        <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
           <h2 className="mb-3 text-sm font-semibold text-zinc-100">Availability Trend (%)</h2>
           {series.length > 0 ? (
             <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-white/[0.03]" />}>
@@ -383,7 +383,7 @@ export function OverviewPage() {
 
       {/* Recent Alerts & Quick Inventory */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <div className="rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+        <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-zinc-100">Recent Alerts</h2>
             <Link to="/alerts" className="text-xs font-medium text-[#8CEB34] hover:underline">
@@ -444,7 +444,7 @@ export function OverviewPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
+        <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#12151B] p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-zinc-100">Device Inventory Snapshot</h2>
             <Link to="/devices" className="text-xs font-medium text-[#8CEB34] hover:underline">

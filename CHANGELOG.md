@@ -37,4 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added containerization and CI/CD configs (`backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`, `.github/workflows/ci.yml`), Windows dev launcher (`scripts/start-dev.ps1`), and live proxy smoke test (`tests/test_integration_fullstack.py`).
   - Added responsive mobile drawer and UI-state Vitest coverage (`frontend/src/__tests__/responsive_and_states.test.tsx`), bringing frontend verification to **5 test files / 8 tests passed**.
   - Executed clean-room installation verification (`TC-20`: **34 passed** in fresh temp venv) and live full-stack proxy smoke check against `http://127.0.0.1:5173` (`[PASS]`).
-  - Completed the 18-file documentation suite: added `README.md`, `INSTALLATION_GUIDE.md`, `USER_GUIDE.md`, `PORTFOLIO_CONTENT.md`, `CODE_WALKTHROUGH_TH.md`, and `INTERVIEW_QA_TH_EN.md`; updated `TEST_PLAN.md` (`19/20` Passed, `TC-19` Partial), `TEST_REPORT.md`, `PROJECT_CHECKLIST.md` (`6/10` honest score), `ROADMAP.md`, and `HANDOVER.md`.
+  - Completed all 18-file documentation deliverables, updated `README.md` with 7 embedded live screenshots, synced `TEST_PLAN.md` & `TEST_REPORT.md` (`20/20` Critical Test Cases Passed, including `TC-19` Chrome Desktop `1440px`, Tablet `768px`, and Mobile `390x844` CDP emulation verification), and advanced `PROJECT_CHECKLIST.md` honestly to **`7/10`**.
+
+### Fixed
+- **Visual Layout & Responsive Fixes (`frontend/`):**
+  - Eliminated mobile horizontal overflow (`AppLayout.tsx`, `OverviewPage.tsx`, `NetworkTopologyHero.tsx`) with `overflow-x-clip`, `min-w-0` grid constraints, and responsive stacked CTA pills (`scrollWidth === 390px` at `390x844`).
+  - Replaced raw `JSON.stringify` object output in `ReportsPage.tsx` Sections 3 & 6 with responsive wrapped key-value pill chips (`Router: 1`, `High: 1`, etc.).
+  - Added right column padding to `MonitoringPage.tsx` Historical Probe Results headers/cells (`Packet Loss` / `Notes / Error` separation) and adjusted `PacketLossChart` `<ReferenceLine>` threshold label placement in `Charts.tsx` so it sits cleanly above the dashed 5% line.

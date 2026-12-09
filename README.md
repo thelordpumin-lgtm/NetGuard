@@ -3,7 +3,9 @@
 ![Status](https://img.shields.io/badge/Status-Local%20MVP%20Complete-0ea5e9)
 ![Safety](https://img.shields.io/badge/Default%20Mode-DEMO%20RFC%205737-06b6d4)
 ![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-34%20Passed-22c55e)
-![Frontend Tests](https://img.shields.io/badge/Frontend%20Vitest-8%20Passed-22c55e)
+![Frontend Tests](https://img.shields.io/badge/Frontend%20Vitest-13%20Passed-22c55e)
+![Test Plan](https://img.shields.io/badge/Test%20Plan-20%2F20%20Passed-22c55e)
+![Checklist](https://img.shields.io/badge/Portfolio%20Checklist-7%2F10-8CEB34)
 ![Python](https://img.shields.io/badge/Python-3.12-3b82f6)
 ![React](https://img.shields.io/badge/React-19-3b82f6)
 
@@ -157,29 +159,30 @@ docker compose up --build
 # Backend unit & integration tests (34 passed; full-stack live test skips cleanly unless NETGUARD_LIVE_URL is set)
 .\backend\.venv\Scripts\pytest.exe -v backend\tests tests\test_integration_fullstack.py
 
-# Frontend typecheck, production build, and Vitest (5 test files / 8 tests passed)
+# Frontend typecheck, production build, and Vitest (6 test files / 13 tests passed)
 cd frontend
 npx tsc --noEmit
 npm run build
 npx vitest run
 ```
 
-*(Note: A live proxy smoke check against `http://127.0.0.1:5173` also passed via `python tests/test_integration_fullstack.py --base-url http://127.0.0.1:5173`, and clean-room `TC-20` installation passed `34/34` pytest in a fresh temp venv.)*
+*(Note: All `20/20` critical test cases in [docs/TEST_PLAN.md](docs/TEST_PLAN.md) pass (`TC-01`–`TC-20`). A live proxy smoke check against `http://127.0.0.1:5173` also passed via `python tests/test_integration_fullstack.py --base-url http://127.0.0.1:5173`, and clean-room `TC-20` installation passed `34/34` pytest in a fresh temp venv.)*
 
 ---
 
-## 8. Screenshot Gallery
+## 8. Screenshot Gallery *(Live Headless Chrome Verified)*
 
-> **Pending real capture:** `screenshots/` currently contains 0 image files because Chrome Remote Debugging (`DevToolsActivePort`) was not enabled in this session. To capture live screenshots locally, launch the stack with `.\scripts\start-dev.ps1` and save PNGs to the paths below:
+All 7 views below were captured from the live running Vite + FastAPI stack (`http://127.0.0.1:5173`, `DEMO_MODE=true`) and visually inspected across Desktop (`1440px`), Tablet (`768px`), and Mobile (`390px` CDP mobile emulation, `scrollWidth === 390px`, `0px` horizontal overflow):
 
-| View | Planned Capture Path | Status |
+| View | File | Preview |
 | :--- | :--- | :--- |
-| Overview Dashboard (Desktop) | `screenshots/01-overview-desktop.png` | Pending real capture |
-| Device Inventory & CRUD | `screenshots/02-devices.png` | Pending real capture |
-| Network Monitoring & Time-Series | `screenshots/03-monitoring.png` | Pending real capture |
-| Security Assessment & Findings | `screenshots/04-assessments-findings.png` | Pending real capture |
-| Alerts & Reports Export | `screenshots/05-alerts-reports.png` | Pending real capture |
-| Mobile Responsive Drawer | `screenshots/06-mobile-responsive.png` | Pending real capture |
+| **Overview Dashboard (Desktop `1440px`)** | [screenshots/01-overview-desktop.png](screenshots/01-overview-desktop.png) | ![Overview Dashboard](screenshots/01-overview-desktop.png) |
+| **Device Inventory & CRUD** | [screenshots/02-devices.png](screenshots/02-devices.png) | ![Device Inventory](screenshots/02-devices.png) |
+| **Network Monitoring & Time-Series** | [screenshots/03-monitoring.png](screenshots/03-monitoring.png) | ![Network Monitoring](screenshots/03-monitoring.png) |
+| **Security Assessment & Findings** | [screenshots/04-assessments-findings.png](screenshots/04-assessments-findings.png) | ![Security Assessment](screenshots/04-assessments-findings.png) |
+| **8-Section Audit Reports & CSV Exports** | [screenshots/05-reports.png](screenshots/05-reports.png) | ![Audit Reports](screenshots/05-reports.png) |
+| **Tech Stack & Runtime Diagnostics (`/tech-stack`)** | [screenshots/06-tech-stack.png](screenshots/06-tech-stack.png) | ![Tech Stack](screenshots/06-tech-stack.png) |
+| **Mobile Responsive Layout (`390x844`)** | [screenshots/07-mobile-responsive.png](screenshots/07-mobile-responsive.png) | ![Mobile Responsive](screenshots/07-mobile-responsive.png) |
 
 ---
 
@@ -205,11 +208,11 @@ npx vitest run
 | [docs/SECURITY_SCOPE.md](docs/SECURITY_SCOPE.md) | Mandatory Safety Scope, `ScopeGuard` allowlist rules, and non-offensive guarantees |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | ICMP, port-scan/`tcp_socket`, host-tool UAC, and localhost MVP boundaries |
 | [docs/INSTALLATION_GUIDE.md](docs/INSTALLATION_GUIDE.md) | Clean setup guide for Python `.venv`, Node 24, optional Nmap/Docker, and troubleshooting |
-| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Thai + English UI guide covering all 8 pages and safe mode switching |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Thai + English UI guide covering all 9 sidebar pages (`/`, `/devices`, ..., `/tech-stack`), `NetworkTopologyHero`, `DeviceDetailDrawer`, and safe mode switching |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 7-Day Roadmap across Phases 0–6 with current honest status |
-| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | 20-case Master Test Plan (`TC-01`–`TC-18` & `TC-20` Passed; `TC-19` Partial) |
-| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Verbatim pytest, clean-room TC-20, live proxy smoke, TypeScript, Vite build, and Vitest execution report |
-| [docs/PROJECT_CHECKLIST.md](docs/PROJECT_CHECKLIST.md) | 10-item Portfolio Completion Checklist (`6/10` completed; 4 user-owned items pending) |
+| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | 20-case Master Test Plan (`TC-01`–`TC-20`: **20/20 Passed**) |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Verbatim pytest, clean-room TC-20, live proxy smoke, TypeScript, Vite build, Vitest (`13/13`), and Chrome visual verification report |
+| [docs/PROJECT_CHECKLIST.md](docs/PROJECT_CHECKLIST.md) | 10-item Portfolio Completion Checklist (**`7/10`** completed; 3 user-gated items pending) |
 | [docs/HANDOVER.md](docs/HANDOVER.md) | Section 21 engineering handover document |
 | [docs/PORTFOLIO_CONTENT.md](docs/PORTFOLIO_CONTENT.md) | Resume bullets, CV summary, interview talking points, and demo video script |
 | [docs/CODE_WALKTHROUGH_TH.md](docs/CODE_WALKTHROUGH_TH.md) | Deep Thai code walkthrough across all 13 system sections *(mentor-writer)* |

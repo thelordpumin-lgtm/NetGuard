@@ -89,7 +89,7 @@ export function AppLayout() {
   )
 
   return (
-    <div className="flex min-h-screen bg-[#060709] text-zinc-100">
+    <div className="flex min-h-screen overflow-x-clip bg-[#060709] text-zinc-100">
       {/* Desktop Sidebar */}
       <aside
         className={`no-print relative hidden lg:flex lg:flex-col lg:shrink-0 border-r border-white/[0.08] bg-[#0A0C10] transition-[width] duration-150 ${
@@ -219,7 +219,7 @@ export function AppLayout() {
                       : 'bg-amber-400 shadow-[0_0_8px_#F59E0B]'
                   }`}
                 />
-                <span className="truncate max-w-[140px] sm:max-w-none">
+                <span className="truncate max-w-[125px] sm:max-w-none">
                   {demoMode ? 'DEMO DATA MODE (RFC 5737)' : 'AUTHORIZED LAB MODE'}
                 </span>
               </span>
@@ -227,8 +227,8 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">
-          <div className="mx-auto max-w-7xl">
+        <main className="min-w-0 flex-1 p-3 sm:p-6">
+          <div className="mx-auto w-full min-w-0 max-w-7xl">
             <Suspense fallback={<LoadingState message="Loading view..." />}>
               <Outlet />
             </Suspense>

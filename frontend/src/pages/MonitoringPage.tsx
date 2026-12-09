@@ -570,22 +570,22 @@ export function MonitoringPage() {
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-white/[0.08] text-zinc-400">
-                        <th className="pb-2.5 font-medium">Checked At</th>
-                        <th className="pb-2.5 font-medium">Device</th>
-                        <th className="pb-2.5 font-medium">Method</th>
-                        <th className="pb-2.5 font-medium">Status</th>
-                        <th className="pb-2.5 text-right font-medium">Latency</th>
-                        <th className="pb-2.5 text-right font-medium">Packet Loss</th>
+                        <th className="pb-2.5 pr-4 font-medium">Checked At</th>
+                        <th className="pb-2.5 pr-4 font-medium">Device</th>
+                        <th className="pb-2.5 pr-4 font-medium">Method</th>
+                        <th className="pb-2.5 pr-4 font-medium">Status</th>
+                        <th className="pb-2.5 pr-4 text-right font-medium">Latency</th>
+                        <th className="pb-2.5 pr-4 text-right font-medium">Packet Loss</th>
                         <th className="pb-2.5 font-medium">Notes / Error</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.06]">
                       {results.map((r) => (
                         <tr key={r.id} className="transition-colors hover:bg-white/[0.02]">
-                          <td className="tabular-mono whitespace-nowrap py-2.5 pr-3 text-zinc-300">
+                          <td className="tabular-mono whitespace-nowrap py-2.5 pr-4 text-zinc-300">
                             {formatTimestamp(r.checked_at)}
                           </td>
-                          <td className="py-2.5 pr-3">
+                          <td className="py-2.5 pr-4">
                             <span className="font-medium text-white">
                               {r.device_name ?? `Device #${r.device_id}`}
                             </span>
@@ -595,14 +595,14 @@ export function MonitoringPage() {
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 pr-3 uppercase text-zinc-300">{r.probe_method}</td>
-                          <td className="py-2.5 pr-3">
+                          <td className="py-2.5 pr-4 uppercase text-zinc-300">{r.probe_method}</td>
+                          <td className="py-2.5 pr-4">
                             <StatusBadge value={r.status} />
                           </td>
-                          <td className="tabular-mono py-2.5 pr-3 text-right text-zinc-300">
+                          <td className="tabular-mono py-2.5 pr-4 text-right text-zinc-300">
                             {formatMetricNumber(r.latency_ms, ' ms')}
                           </td>
-                          <td className="tabular-mono py-2.5 pr-3 text-right text-zinc-300">
+                          <td className="tabular-mono py-2.5 pr-4 text-right text-zinc-300">
                             {formatMetricNumber(r.packet_loss_pct, '%')}
                           </td>
                           <td className="max-w-xs truncate py-2.5 text-zinc-400">
