@@ -26,6 +26,7 @@ erDiagram
         string name
         string ip_address UK
         string hostname
+        string mac_address
         string device_type
         string environment
         string os_guess
@@ -56,6 +57,8 @@ erDiagram
         float packet_loss_threshold_pct
         boolean is_active
         boolean is_demo
+        string last_status
+        text last_error
         datetime last_run_at
         datetime next_run_at
         datetime created_at
@@ -76,6 +79,7 @@ erDiagram
         int packets_sent
         int packets_received
         text error_message
+        boolean is_demo
         datetime checked_at
     }
 
@@ -144,6 +148,8 @@ erDiagram
         text evidence
         text remediation
         text risk_note
+        text classification_reason
+        boolean is_demo
         datetime detected_at
         datetime resolved_at
         datetime updated_at
@@ -154,12 +160,17 @@ erDiagram
         int device_id FK
         int assessment_id FK
         string alert_type
+        string dedup_key
         string severity
         string status
         string title
         text message
         float metric_value
         float threshold_value
+        int occurrence_count
+        datetime first_triggered_at
+        datetime last_triggered_at
+        boolean is_demo
         string acknowledged_by
         datetime acknowledged_at
         datetime resolved_at
@@ -194,7 +205,7 @@ erDiagram
 ทุกโมเดลใน `backend/app/models/` สืบทอดจาก SQLAlchemy 2.x `Base(DeclarativeBase)` และใช้ UTC `DateTime(timezone=True)` (`utc_now`) สำหรับทุก Timestamp:
 
 ### 2.1 `devices` (`app/models/device.py`)
-- **Purpose:** จัดเก็บ Inventory ของอุปกรณ์เครือข่ายและ Lab Hosts (รวมทั้ง 6 Demo Devices ใน `192.0.2.0/24`)
+- **Purpose:** จัดเก็บ Inventory ของอุปกรณ์เครือข่ายและ Lab Hosts (รวมทั้ง `mac_address` และ 6 Demo Devices ใน `192.0.2.0/24`)
 - **Primary Key:** `id` (`Integer`, Auto-increment)
 - **Unique & Indexes:** `ip_address` (`unique=True, index=True`), `ix_devices_status_monitored (status, is_monitored)`, `ix_devices_demo_type (is_demo, device_type)`
 - **Check Constraints:**
@@ -203,7 +214,7 @@ erDiagram
   - `ck_devices_packet_loss_range`: `last_packet_loss_pct IS NULL OR (last_packet_loss_pct >= 0 AND last_packet_loss_pct <= 100)`
 
 ### 2.2 `monitoring_jobs` (`app/models/monitoring.py`)
-- **Purpose:** กำหนดค่าตารางการตรวจสอบสุขภาพอุปกรณ์แต่ละเครื่องและ Threshold ของ Alert
+- **Purpose:** กำหนดค่าตารางการตรวจสอบสุขภาพอุปกรณ์แต่ละเครื่อง, Threshold ของ Alert, และสถานะรันล่าสุด (`last_status`, `last_error`) — Seed เริ่มต้นสร้าง `Default Demo Lab Monitor` (`192.0.2.0/24`, `probe_method="demo"`)
 - **Foreign Keys:** `device_id -> devices.id (ON DELETE CASCADE)` (nullable)
 - **Check Constraints:**
   - `ck_monitoring_jobs_probe_method`: `probe_method IN ('icmp', 'tcp', 'demo')`
@@ -212,15 +223,16 @@ erDiagram
   - `ck_monitoring_jobs_timeout`: `timeout_seconds >= 1 AND timeout_seconds <= 60`
   - `ck_monitoring_jobs_latency_threshold`: `latency_threshold_ms > 0`
   - `ck_monitoring_jobs_loss_threshold`: `packet_loss_threshold_pct >= 0 AND packet_loss_threshold_pct <= 100`
+  - `ck_monitoring_jobs_last_status`: `last_status IN ('idle', 'running', 'completed', 'failed', 'partial')`
 - **Indexes:** `ix_monitoring_jobs_active_next_run (is_active, next_run_at)`
 
 ### 2.3 `monitoring_results` (`app/models/monitoring.py`)
-- **Purpose:** จัดเก็บ Time-series ของผล Probe แต่ละครั้ง (Status, Latency, Min/Max Latency, Jitter, Packet Loss)
+- **Purpose:** จัดเก็บ Time-series ของผล Probe แต่ละครั้ง (Status, Latency, Min/Max Latency, Jitter, Packet Loss, `is_demo`)
 - **Foreign Keys:**
   - `device_id -> devices.id (ON DELETE CASCADE, nullable=False)`
   - `job_id -> monitoring_jobs.id (ON DELETE SET NULL, nullable=True)`
 - **Check Constraints:**
-  - `ck_monitoring_results_status`: `status IN ('online', 'degraded', 'offline', 'unknown')`
+  - `ck_monitoring_results_status`: `status IN ('online', 'degraded', 'offline', 'monitoring_failed', 'unknown')` *(แยก `monitoring_failed` ออกจาก `offline` อย่างชัดเจน)*
   - `ck_monitoring_results_latency_nonneg`: `latency_ms IS NULL OR latency_ms >= 0`
   - `ck_monitoring_results_loss_range`: `packet_loss_pct >= 0 AND packet_loss_pct <= 100`
   - `ck_monitoring_results_packets`: `packets_sent >= 0 AND packets_received >= 0 AND packets_received <= packets_sent`
@@ -258,12 +270,12 @@ erDiagram
 - **Composite Indexes:** `ix_assessment_results_assessment_host (assessment_id, host_ip)`
 
 ### 2.7 `security_findings` (`app/models/finding.py`)
-- **Purpose:** บันทึกประเด็นความเสี่ยงที่วิเคราะห์ได้ (`rule_id`, `evidence`, `remediation`, `risk_note`)
+- **Purpose:** บันทึกประเด็นความเสี่ยงที่วิเคราะห์ได้ (`rule_id`, `evidence`, `classification_reason`, `remediation`, `risk_note`, `is_demo`)
 - **Foreign Keys:**
   - `assessment_id -> assessments.id (ON DELETE SET NULL)`
   - `device_id -> devices.id (ON DELETE CASCADE)`
 - **Check Constraints:**
-  - `ck_security_findings_severity`: `severity IN ('critical', 'high', 'medium', 'low', 'info')`
+  - `ck_security_findings_severity`: `severity IN ('critical', 'high', 'medium', 'low', 'informational', 'info')`
   - `ck_security_findings_status`: `status IN ('open', 'acknowledged', 'resolved', 'false_positive')`
   - `ck_security_findings_port`: `port IS NULL OR (port >= 1 AND port <= 65535)`
 - **Composite Indexes:**
@@ -271,16 +283,17 @@ erDiagram
   - `ix_security_findings_device_status (device_id, status)`
 
 ### 2.8 `alerts` (`app/models/alert.py`)
-- **Purpose:** ศูนย์รวมการแจ้งเตือนจาก Monitoring Thresholds และ Assessment Exposure Rules
+- **Purpose:** ศูนย์รวมการแจ้งเตือนแบบ Deduplicated (`dedup_key`, `occurrence_count`, `first_triggered_at`, `last_triggered_at`, `is_demo`) จาก Monitoring Thresholds และ Assessment Exposure Rules
 - **Foreign Keys:**
   - `device_id -> devices.id (ON DELETE CASCADE)`
   - `assessment_id -> assessments.id (ON DELETE SET NULL)`
 - **Check Constraints:**
   - `ck_alerts_severity`: `severity IN ('critical', 'high', 'warning', 'medium', 'low', 'info')`
-  - `ck_alerts_status`: `status IN ('active', 'acknowledged', 'resolved')`
+  - `ck_alerts_status`: `status IN ('new', 'acknowledged', 'resolved')` *(default `'new'`)*
 - **Composite Indexes:**
   - `ix_alerts_status_severity_created (status, severity, created_at)`
   - `ix_alerts_device_status (device_id, status)`
+  - `ix_alerts_dedup_status (dedup_key, status)`
 
 ### 2.9 `settings` (`app/models/setting.py`)
 - **Purpose:** Key-Value Runtime Settings ที่ Seed แบบ Idempotent โดย `seed_service.py`

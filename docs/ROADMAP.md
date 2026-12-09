@@ -1,7 +1,7 @@
 # NetGuard — 7-Day Roadmap (แผนการพัฒนา 7 วันตาม Phases 0–6)
 
-> **Current Honest Status:** **Phase 1 — Complete** (Core Backend Scaffolding, 10 SQLAlchemy Models, `ScopeGuard`, Seed Service, Phase 1 APIs, 13 Passing Pytest Cases, and Documentation Baseline) · **Phase 2 — Pending Approval**  
-> **Last Updated:** Phase 1 Baseline
+> **Current Honest Status:** **Phases 0–4 — Complete** (Backend Core, Monitoring Engine & Scheduler, Pluggable Assessment & Findings, Deduplicated Alerts, Sanitized CSV Reports, React + TypeScript Dashboard, `34` Backend Pytest + `5` Frontend Vitest Passing) · **Phases 5–6 — Remaining** (Live Browser E2E, Screenshots, Clean-Install Verification & Portfolio Polish)  
+> **Last Updated:** Phases 2–4 Complete
 
 ---
 
@@ -9,20 +9,18 @@
 
 | Day | Phase | Focus Area | Key Deliverables | Current Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Day 1** | **Phase 0 & Phase 1** | **Workspace, Core Guard, Database Models, Phase 1 APIs & Docs Baseline** | Virtual environment, `.env.example`, `core/*`, 10 SQLAlchemy models, `seed_service.py`, Phase 1 APIs (`/health`, `/devices`, `/settings`, `/settings/scopes`, `/audit-logs`), 13 passing tests, docs + `CHANGELOG.md` | **Completed** |
-| **Day 2** | **Phase 2** | **Monitoring Engine, Repositories & CRUD APIs** | Repositories + Services สำหรับ `devices`, `monitoring_jobs`, `monitoring_results`, `authorized_scopes`, `alerts`, `settings`, `audit_logs`; Async monitoring scheduler & Probers (`demo`, `ping`, `tcp_port`, `http`); Metrics endpoints | Pending |
-| **Day 3** | **Phase 3** | **Pluggable Assessment Runner, Findings & Reporting** | Assessment engines (`demo`, `tcp_socket`, `nmap` safe `shell=False`), Findings & Unexpected-Port rule engine, Alert auto-triggering, `/assessments`, `/findings`, `/reports` (JSON + Markdown export) | Pending |
-| **Day 4** | **Phase 4** | **Frontend Dashboard & Core Views (React + TypeScript)** | Vite + React + TS + Tailwind setup, API client + error banner, Dashboard overview (KPI cards + charts), Devices & Monitoring views, Scope & Settings views | Pending |
-| **Day 5** | **Phase 4–5** | **Assessment UI, Alerts, Audit Logs & Report Export UI** | Assessments trigger & findings triage UI, Alert Ack/Resolve workflow, Audit Log viewer, Report preview & download, Demo mode badge & Scope disclaimers | Pending |
-| **Day 6** | **Phase 5** | **Automated Testing (`TC-01` – `TC-20`) & Hardening** | Pytest unit + FastAPI integration tests covering `ScopeGuard`, CRUD, Monitoring, Assessment engines, Error envelopes, Timeout & Security checks; update `TEST_PLAN.md` with actual results | Pending |
-| **Day 7** | **Phase 6** | **Portfolio Polish, Screenshots & Final Verification** | End-to-end verification run, UI screenshots in `screenshots/`, final `README.md`, `PROJECT_CHECKLIST.md` sign-off (`10/10`), release tag in `CHANGELOG.md` | Pending |
+| **Day 1** | **Phase 0 & Phase 1** | **Workspace, Core Guard, Database Models, Phase 1 APIs & Docs Baseline** | Virtual environment, `.env.example`, `core/*`, 10 SQLAlchemy models, `seed_service.py`, `/health`, `/devices`, `/settings`, `/settings/scopes`, `/audit-logs`, Phase 1 docs + `CHANGELOG.md` (`cf68ef5`) | **Completed** |
+| **Day 2** | **Phase 2** | **Monitoring Engine, Probers, Scheduler, Metrics & Alert Deduplication** | Schema refinements (`mac_address`, `monitoring_failed`, alert deduplication, finding classification fields), `monitoring/` package (`icmp`, `tcp`, `demo`, `engine`, `scheduler`), `/monitoring/*`, `/metrics/*`, `/alerts/*` | **Completed** |
+| **Day 3** | **Phase 3** | **Pluggable Assessment Runner, Risk Rules & Reporting** | `assessment/` package (`demo_scanner`, `nmap_scanner` `shell=False`, `tcp_scanner`, `discovery`, `risk_rules`, `rate_limiter`, `engine`), `/assessments/*`, `/findings/*`, `/reports/summary` (8 sections) & `/reports/export/csv` | **Completed** |
+| **Day 4–5** | **Phase 4** | **Frontend Dashboard & All 8 Operational Views (React 19 + TypeScript)** | Vite + Tailwind v4 + Recharts SPA (`Overview`, `Devices`, `Monitoring`, `Assessments`, `Alerts`, `Reports` with `@media print`, `Audit Logs`, `Settings`), persistent `DEMO DATA MODE (RFC 5737)` badge, Vitest suite (`4 files, 5 tests`) | **Completed** |
+| **Day 6** | **Phase 5** | **Live Browser E2E (`TC-19`), Hardening & Clean-Install Verification (`TC-20`)** | Live full-stack browser walkthrough across desktop/mobile viewports (`TC-19`), clean install check (`TC-20`), `500` error hygiene verification | **Pending** |
+| **Day 7** | **Phase 6** | **Portfolio Polish, Screenshots & Final Verification** | UI screenshots in `screenshots/`, final `README.md`, `docs/PROJECT_CHECKLIST.md` sign-off (`10/10` only after full pass), final release notes | **Pending** |
 
 ---
 
-## Phase 1 Exit Criteria (เกณฑ์ผ่าน Phase 1)
-- [x] `backend/app/core/` (`config.py`, `database.py`, `exceptions.py`, `scope_guard.py`) ทำงานและ Import ผ่านสมบูรณ์
-- [x] All 10 SQLAlchemy 2.x models + `seed_service.py` สร้างตารางและ Seed Demo Lab (`192.0.2.0/24`) ได้แบบ Idempotent
-- [x] เอกสาร Baseline ทั้งหมดใน `docs/` และ `CHANGELOG.md` ครบถ้วนและตรงกับโค้ดจริง
-- [x] Phase 1 APIs (`/health`, `/devices`, `/settings`, `/settings/scopes`, `/audit-logs`) และชุดทดสอบ `pytest` (`13 passed, 0 failed`) ผ่านสมบูรณ์
-
-> หมายเหตุ: สถานะของแต่ละ Phase จะถูกอัปเดตตามผลการรันจริงและการตรวจรับงานในแต่ละวันเท่านั้น
+## Phase 1–4 Exit Criteria Achieved
+- [x] `backend/app/core/` + 10 SQLAlchemy 2.x models + idempotent `seed_defaults` (`Default Demo Lab Monitor`, `RFC 5737 Demo Lab`, 6 demo devices)
+- [x] `backend/app/monitoring/` (`icmp_probe`, `tcp_probe`, `demo_probe`, `engine`, `scheduler`) + `/monitoring/*` + `/metrics/*` + deduplicated `/alerts/*`
+- [x] `backend/app/assessment/` (`demo_scanner`, `nmap_scanner`, `tcp_scanner`, `discovery`, `risk_rules`, `rate_limiter`, `engine`) + `/assessments/*` + `/findings/*` + `/reports/*`
+- [x] `frontend/` React 19 + TypeScript + Tailwind v4 + Recharts dashboard (`tsc --noEmit`, `npm run build`, `vitest run` passing)
+- [x] Automated verification (`34 passed` pytest covering `TC-01`–`TC-18`, `4 files / 5 tests` vitest, zero secrets/db/env hygiene)

@@ -15,5 +15,6 @@ class HealthRead(BaseModel):
     demo_mode: bool
     nmap_available: bool
     nmap_path: str | None = None
+    scheduler_running: bool = False
     version: str
     environment: str

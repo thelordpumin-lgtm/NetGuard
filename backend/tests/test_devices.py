@@ -37,6 +37,7 @@ def test_tc01_device_crud_search_filter_pagination_and_audit(client: TestClient)
     assert create_resp.headers["Location"] == f"/api/v1/devices/{device_id}"
     assert created["name"] == "Lab Edge Switch"
     assert created["ip_address"] == "10.10.20.5"
+    assert created["mac_address"] == "AA:BB:CC:DD:EE:01"
     assert created["device_type"] == "switch"
     assert created["status"] == "online"
     assert created["tags"] == ["core", "qa"]
@@ -45,6 +46,7 @@ def test_tc01_device_crud_search_filter_pagination_and_audit(client: TestClient)
     get_resp = client.get(f"/api/v1/devices/{device_id}")
     assert get_resp.status_code == 200
     assert get_resp.json()["data"]["ip_address"] == "10.10.20.5"
+    assert get_resp.json()["data"]["mac_address"] == "AA:BB:CC:DD:EE:01"
 
     # Search by q (name, IP, hostname, or description).
     search_resp = client.get("/api/v1/devices", params={"q": "10.10.20.5"})
@@ -77,15 +79,23 @@ def test_tc01_device_crud_search_filter_pagination_and_audit(client: TestClient)
     all_ids = [d["id"] for d in page1["data"] + page2["data"] + page3["data"]]
     assert len(set(all_ids)) == 7
 
-    # Update device.
+    # Update device (including mac_address persistence).
     patch_resp = client.patch(
         f"/api/v1/devices/{device_id}",
-        json={"name": "Lab Edge Switch Updated", "status": "degraded"},
+        json={
+            "name": "Lab Edge Switch Updated",
+            "status": "degraded",
+            "mac_address": "11-22-33-44-55-66",
+        },
     )
     assert patch_resp.status_code == 200
     updated = patch_resp.json()["data"]
     assert updated["name"] == "Lab Edge Switch Updated"
     assert updated["status"] == "degraded"
+    assert updated["mac_address"] == "11:22:33:44:55:66"
+
+    persisted_after_patch = client.get(f"/api/v1/devices/{device_id}").json()["data"]
+    assert persisted_after_patch["mac_address"] == "11:22:33:44:55:66"
 
     # Delete device.
     delete_resp = client.delete(f"/api/v1/devices/{device_id}")

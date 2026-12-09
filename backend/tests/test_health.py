@@ -18,6 +18,7 @@ def test_health_endpoint_returns_ok_and_runtime_capabilities(client: TestClient)
     assert health["database"] == "connected"
     assert health["demo_mode"] is True
     assert isinstance(health["nmap_available"], bool)
+    assert health["scheduler_running"] is False
     assert isinstance(health["version"], str) and health["version"]
     assert isinstance(health["environment"], str) and health["environment"]
 

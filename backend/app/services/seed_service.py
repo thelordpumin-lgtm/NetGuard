@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.models.device import Device
+from app.models.monitoring import MonitoringJob
 from app.models.scope import AuthorizedScope
 from app.models.setting import Setting
 
@@ -153,6 +154,7 @@ def seed_defaults(db: Session) -> dict[str, int]:
     settings_created = 0
     scopes_created = 0
     devices_created = 0
+    jobs_created = 0
 
     existing_keys = set(db.scalars(select(Setting.key)).all())
     for item in _build_default_settings():
@@ -189,11 +191,29 @@ def seed_defaults(db: Session) -> dict[str, int]:
             db.add(Device(**device_data))
             devices_created += 1
 
-    if settings_created or scopes_created or devices_created:
+    existing_demo_job = db.scalar(
+        select(MonitoringJob).where(MonitoringJob.name == "Default Demo Lab Monitor")
+    )
+    if existing_demo_job is None:
+        db.add(
+            MonitoringJob(
+                name="Default Demo Lab Monitor",
+                target="192.0.2.0/24",
+                probe_method="demo",
+                interval_seconds=60,
+                is_active=True,
+                is_demo=True,
+                last_status="idle",
+            )
+        )
+        jobs_created += 1
+
+    if settings_created or scopes_created or devices_created or jobs_created:
         db.commit()
 
     return {
         "settings_created": settings_created,
         "scopes_created": scopes_created,
         "devices_created": devices_created,
+        "jobs_created": jobs_created,
     }

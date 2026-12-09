@@ -1,5 +1,17 @@
 ﻿"""Pydantic schema exports for NetGuard API."""
 
+from app.schemas.alert import AlertRead, AlertSeverity, AlertStatus
+from app.schemas.assessment import (
+    AssessmentDetailRead,
+    AssessmentResultRead,
+    AssessmentSummaryRead,
+    DiscoveredHostRead,
+    DiscoveryRequest,
+    ImportDevicesRequest,
+    ImportDevicesResultRead,
+    ImportHostItem,
+    PortScanRequest,
+)
 from app.schemas.audit_log import AuditLogRead
 from app.schemas.common import (
     ApiResponse,
@@ -10,27 +22,94 @@ from app.schemas.common import (
     PaginationMeta,
 )
 from app.schemas.device import DeviceCreate, DeviceRead, DeviceStatus, DeviceType, DeviceUpdate
+from app.schemas.finding import FindingRead, FindingSeverity, FindingStatus, FindingUpdate
 from app.schemas.health import HealthRead
+from app.schemas.metrics import (
+    DeviceMetricPoint,
+    DeviceMetricsRead,
+    MetricsOverviewRead,
+    OverviewMetricPoint,
+)
+from app.schemas.monitoring import (
+    MonitoringJobCreate,
+    MonitoringJobRead,
+    MonitoringJobUpdate,
+    MonitoringResultRead,
+    MonitoringResultStatus,
+    MonitoringRunRequest,
+    MonitoringRunResponse,
+    MonitoringSummaryRead,
+    ProbeMethodEnum,
+)
+from app.schemas.report import (
+    ReportAlertsSummary,
+    ReportAvailabilitySummary,
+    ReportDeviceInventorySummary,
+    ReportFindingsSummary,
+    ReportMonitoringPeriod,
+    ReportPerformanceMetrics,
+    ReportRecommendation,
+    ReportScopeItem,
+    ReportSummaryRead,
+)
 from app.schemas.scope import AuthorizedScopeCreate, AuthorizedScopeRead, AuthorizedScopeUpdate
 from app.schemas.setting import SettingsRead, SettingsUpdate
 
 __all__ = [
+    "AlertRead",
+    "AlertSeverity",
+    "AlertStatus",
     "ApiResponse",
+    "AssessmentDetailRead",
+    "AssessmentResultRead",
+    "AssessmentSummaryRead",
     "AuditLogRead",
     "AuthorizedScopeCreate",
     "AuthorizedScopeRead",
     "AuthorizedScopeUpdate",
     "DeviceCreate",
+    "DeviceMetricPoint",
+    "DeviceMetricsRead",
     "DeviceRead",
     "DeviceStatus",
     "DeviceType",
     "DeviceUpdate",
+    "DiscoveredHostRead",
+    "DiscoveryRequest",
     "ErrorBody",
     "ErrorDetail",
     "ErrorResponse",
+    "FindingRead",
+    "FindingSeverity",
+    "FindingStatus",
+    "FindingUpdate",
     "HealthRead",
+    "ImportDevicesRequest",
+    "ImportDevicesResultRead",
+    "ImportHostItem",
+    "MetricsOverviewRead",
+    "MonitoringJobCreate",
+    "MonitoringJobRead",
+    "MonitoringJobUpdate",
+    "MonitoringResultRead",
+    "MonitoringResultStatus",
+    "MonitoringRunRequest",
+    "MonitoringRunResponse",
+    "MonitoringSummaryRead",
+    "OverviewMetricPoint",
     "PaginatedResponse",
     "PaginationMeta",
+    "PortScanRequest",
+    "ProbeMethodEnum",
+    "ReportAlertsSummary",
+    "ReportAvailabilitySummary",
+    "ReportDeviceInventorySummary",
+    "ReportFindingsSummary",
+    "ReportMonitoringPeriod",
+    "ReportPerformanceMetrics",
+    "ReportRecommendation",
+    "ReportScopeItem",
+    "ReportSummaryRead",
     "SettingsRead",
     "SettingsUpdate",
 ]

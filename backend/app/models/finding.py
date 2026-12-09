@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -29,7 +30,7 @@ class SecurityFinding(Base):
     __tablename__ = "security_findings"
     __table_args__ = (
         CheckConstraint(
-            "severity IN ('critical', 'high', 'medium', 'low', 'info')",
+            "severity IN ('critical', 'high', 'medium', 'low', 'informational', 'info')",
             name="ck_security_findings_severity",
         ),
         CheckConstraint(
@@ -63,6 +64,8 @@ class SecurityFinding(Base):
     evidence: Mapped[str | None] = mapped_column(Text, nullable=True)
     remediation: Mapped[str] = mapped_column(Text, nullable=False)
     risk_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    classification_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     detected_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now
     )

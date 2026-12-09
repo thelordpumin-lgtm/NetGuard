@@ -65,6 +65,7 @@ def create_device(
         name=payload.name,
         ip_address=payload.ip_address,
         hostname=payload.hostname,
+        mac_address=payload.mac_address,
         device_type=payload.device_type.value,
         environment=payload.environment,
         os_guess=payload.os_guess,
@@ -123,9 +124,6 @@ def update_device(
             )
 
     for field, value in updates.items():
-        if field == "mac_address":
-            # `devices` ORM table does not store MAC address directly; keep validated input in audit details.
-            continue
         if field == "tags":
             if value is not None:
                 device.tags_json = json.dumps(value)

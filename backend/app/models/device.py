@@ -52,6 +52,7 @@ class Device(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     ip_address: Mapped[str] = mapped_column(String(45), nullable=False, unique=True, index=True)
     hostname: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    mac_address: Mapped[str | None] = mapped_column(String(17), nullable=True)
     device_type: Mapped[str] = mapped_column(String(50), nullable=False, default="server")
     environment: Mapped[str] = mapped_column(String(32), nullable=False, default="lab")
     os_guess: Mapped[str | None] = mapped_column(String(120), nullable=True)

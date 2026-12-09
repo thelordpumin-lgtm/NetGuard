@@ -18,6 +18,7 @@ if str(BACKEND_DIR) not in sys.path:
 from app import main as app_main  # noqa: E402
 from app.core import database as core_database  # noqa: E402
 from app.core.database import create_engine_from_url, get_db, init_db  # noqa: E402
+from app.services.assessment_service import get_assessment_rate_limiter  # noqa: E402
 from app.services.seed_service import seed_defaults  # noqa: E402
 
 
@@ -54,10 +55,12 @@ def test_engine(
     init_db(bind_engine=engine)
     with testing_session_local() as db:
         seed_defaults(db)
+    get_assessment_rate_limiter().reset()
 
     try:
         yield engine
     finally:
+        get_assessment_rate_limiter().reset()
         engine.dispose()
 
 
@@ -96,7 +99,7 @@ def client(test_engine: Engine) -> Generator[TestClient, None, None]:
         finally:
             db.close()
 
-    test_app = app_main.create_app()
+    test_app = app_main.create_app(enable_scheduler=False)
     test_app.dependency_overrides[get_db] = _override_get_db
 
     with TestClient(test_app) as test_client:

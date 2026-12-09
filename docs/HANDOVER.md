@@ -1,80 +1,67 @@
-# NetGuard — Phase 1 Handover Document (Section 21)
+# NetGuard — Phases 2–4 Handover Document (Section 21)
 
 ---
 
 ## 1. Current Project Status
-- **Current Phase:** **Phase 1 Complete** — **Phase 2 Pending Approval**
-- **Summary:** วางโครงสร้าง Backend Core, ฐานข้อมูล SQLAlchemy 2.x (10 ตาราง), Server-side `ScopeGuard`, Seed Service (RFC 5737 Demo Lab), Phase 1 REST APIs (`/health`, `/devices`, `/settings`, `/settings/scopes`, `/audit-logs`), เอกสารออกแบบ/แผนทดสอบครบชุด, และชุดทดสอบ Phase 1 (`13 passed, 0 failed`)
+- **Current Phase:** **Phases 1–4 Complete** — **Phases 5–6 Remaining** (Live Browser E2E, Clean-Install Check, Screenshots & Portfolio Sign-off)
+- **Summary:** Backend ทั้งหมด (Core, 10-Table DB, `ScopeGuard`, Monitoring Engine + Async Scheduler, Pluggable Assessment Engines, Risk Classification, Alert Deduplication, 8-Section Reports + Sanitized CSV Exports) และ Frontend Dashboard (React 19 + TypeScript + Tailwind v4 + Recharts ครบ 8 หน้า) ทำงานและผ่านการทดสอบอัตโนมัติแล้ว (`34` backend pytest + `5` frontend vitest)
 
 ---
 
-## 2. Completed Features (Phase 1)
-- **Core Configuration & Database (`backend/app/core/`):**
-  - `config.py`: `Settings` (`pydantic_settings.BaseSettings`), `get_settings()`, `cors_origins_list`, `detect_nmap_path()`
-  - `database.py`: SQLAlchemy 2.x `Base(DeclarativeBase)`, `utc_now()`, `create_engine_from_url()` (SQLite `PRAGMA foreign_keys=ON` & `PRAGMA journal_mode=WAL`), `SessionLocal`, `get_db()`, `init_db()`
-  - `exceptions.py`: `NetGuardError` hierarchy (`404`/`409`/`403`/`422`/`429`/`504`) + global handlers returning uniform `{"error": {"code", "message", "details"}}` without traceback leaks
-  - `scope_guard.py`: Server-side `ScopeGuard` enforcing `DEMO_MODE` RFC 5737 bounds (`192.0.2.0/24`), explicit RFC 1918 allowlisting (no auto-allow), hard `403` block on public/multicast/link-local/unspecified/reserved/IPv6 ranges, CIDR size (`>= /24`), and per-run host caps (`<= 64`)
-- **10-Table Relational Schema (`backend/app/models/`):**
-  - `devices`, `monitoring_jobs`, `monitoring_results`, `authorized_scopes`, `assessments`, `assessment_results`, `security_findings`, `alerts`, `settings`, `audit_logs` พร้อม PK/FK Cascade rules, Check/Unique Constraints และ Composite Indexes
-- **Idempotent Seeding (`backend/app/services/seed_service.py`):**
-  - สร้าง 6 Default Settings, Scope `RFC 5737 Demo Lab` (`192.0.2.0/24`), และ 6 Demo Devices (`192.0.2.1`–`192.0.2.30`, `is_demo=True`, no real credentials)
-- **Phase 1 REST APIs & App Entrypoint (`backend/app/api/v1/`, `schemas/`, `repositories/`, `services/`, `main.py`):**
-  - `GET /api/v1/health`
-  - `GET/POST/PATCH/DELETE /api/v1/devices` (search `q`, filters, pagination, duplicate IP `409`, audit logging)
-  - `GET/PUT /api/v1/settings`
-  - `GET/POST/PATCH/DELETE /api/v1/settings/scopes` (`ScopeGuard` validation + committed `rejected` audit logs on `403`/`422`)
-  - `GET /api/v1/audit-logs` (filtering & pagination)
-- **Phase 1 Documentation & Test Suite:**
-  - `docs/` (`PROJECT_SPECIFICATION.md`, `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `SECURITY_SCOPE.md`, `ROADMAP.md`, `TEST_PLAN.md`, `TEST_REPORT.md`, `PROJECT_CHECKLIST.md`, `HANDOVER.md`) + `CHANGELOG.md`
-  - `backend/tests/` (`conftest.py`, `test_health.py`, `test_devices.py`, `test_scope_guard.py`, `test_settings_and_audit.py`, `test_persistence.py`)
+## 2. Completed Features (Phases 1–4)
+- **Phase 1 Core & Inventory:** `config.py`, `database.py` (SQLite WAL + FK), `exceptions.py` (uniform error envelope), `scope_guard.py`, 10 SQLAlchemy 2.x models, `seed_service.py` (settings, `RFC 5737 Demo Lab`, 6 demo devices, `Default Demo Lab Monitor`), `/health`, `/devices`, `/settings`, `/settings/scopes`, `/audit-logs`
+- **Phase 2 Monitoring, Metrics & Deduplicated Alerts:**
+  - `backend/app/monitoring/` (`models.py`, `icmp_probe.py` `shell=False`, `tcp_probe.py`, `demo_probe.py`, `engine.py`, `scheduler.py`)
+  - `/api/v1/monitoring/{summary,run,jobs,results,results/export.csv}`, `/api/v1/metrics/{overview,devices/{id}}`
+  - `monitoring_failed` isolated from `offline` and excluded from availability %; `AlertService` deduplication (`dedup_key`, `occurrence_count`) + `/api/v1/alerts/{id}/{acknowledge,resolve}`
+- **Phase 3 Pluggable Assessments, Findings & Reports:**
+  - `backend/app/assessment/` (`demo_scanner.py`, `nmap_scanner.py` `shell=False`, `tcp_scanner.py`, `discovery.py`, `risk_rules.py`, `rate_limiter.py`, `engine.py`)
+  - `/api/v1/assessments/{discovery,port-scan,,{id},{id}/import-devices}`, `/api/v1/findings/*`, `/api/v1/reports/{summary,export/csv}` (all 8 sections + formula-safe CSV)
+- **Phase 4 React + TypeScript Dashboard (`frontend/`):**
+  - 8 routes: `Overview` (`/`), `Devices` (`/devices`), `Network Monitoring` (`/monitoring`), `Security Assessment` (`/assessments`), `Alerts` (`/alerts`), `Reports` (`/reports` with `@media print` & CSV downloads), `Audit Logs` (`/audit-logs`), `Settings` (`/settings`)
+  - Persistent header badge (`DEMO DATA MODE (RFC 5737)` / `AUTHORIZED LAB MODE`), shared `LoadingState`/`EmptyState`/`ErrorState`/`ConfirmDialog`/`ToastProvider`, contract-synced with backend schemas
 
 ---
 
-## 3. Incomplete Features (Phases 2–6)
-- **Phase 2:** Monitoring Repositories/Services, Async Background Scheduler, Probers (`demo`, `icmp`, `tcp`), `/api/v1/monitoring/*`, `/api/v1/metrics/*`, and Monitoring Threshold Alerting
-- **Phase 3:** Pluggable Assessment Runners (`demo`, `tcp_socket`, `nmap` with `shell=False`), Unexpected-Port & Risk Rule Engine, `/api/v1/assessments/*`, `/api/v1/findings/*`, `/api/v1/alerts/*`, and `/api/v1/reports/*` (JSON + Markdown/HTML export)
-- **Phase 4:** React + TypeScript + Tailwind Frontend Dashboard (`frontend/`)
-- **Phase 5:** Full Test Suite (`TC-07`–`TC-15`, `TC-18`–`TC-20`) + Security & Error Hardening
-- **Phase 6:** Portfolio Polish, UI Screenshots (`screenshots/`), `README.md`, Checklist `10/10` sign-off
+## 3. Incomplete Features (Phases 5–6)
+- **TC-19 (Live Browser Responsive UI Verification):** ทดสอบการใช้งานจริงผ่าน Browser ทั้ง Desktop และ Mobile drawer พร้อมบันทึกภาพหน้าจอลง `screenshots/`
+- **TC-20 (Clean Installation Check):** ทดสอบติดตั้งและรันตั้งแต่ต้นตามคู่มือ
+- **Phase 6 Portfolio Polish:** `README.md` ฉบับสมบูรณ์ที่ root, ตรวจรับ `docs/PROJECT_CHECKLIST.md` (`10/10`) หลังครบทุกข้อ
 
 ---
 
 ## 4. Architecture Summary
-NetGuard ใช้โครงสร้าง **9-Layer Modular Monolith** แยกPresentation (`frontend/`, Phase 4) -> FastAPI Routers (`api/v1/`) -> Pydantic v2 Schemas (`schemas/`) -> Application Services (`services/`) -> Core & `ScopeGuard` (`core/`) -> Monitoring Engine (`monitoring/`, Phase 2) & Assessment Engine (`assessment/`, Phase 3) -> Repositories (`repositories/`) -> SQLAlchemy 2.x Models (`models/`) -> SQLite WAL (รองรับการย้ายไป PostgreSQL)
+NetGuard ใช้โครงสร้าง **9-Layer Modular Monolith**:
+- `frontend/src/` (React 19 + Vite SPA) -> `backend/app/api/v1/` (FastAPI Routers) -> `schemas/` (Pydantic v2) -> `services/` -> `core/` (`ScopeGuard`, `exceptions`) -> `monitoring/` (`asyncio` scheduler + probers) & `assessment/` (`demo`/`nmap`/`tcp_socket` + risk rules + rate limiter) -> `repositories/` -> `models/` (10 tables) -> SQLite WAL / PostgreSQL-ready
 
 ---
 
 ## 5. Technology & Dependency Versions
 
-### Runtime (`backend/requirements.txt`)
-- `Python`: `3.12.5` (`.venv`)
-- `fastapi`: `0.166.0`
-- `uvicorn`: `0.56.0`
-- `SQLAlchemy`: `2.1.10`
-- `pydantic`: `2.14.4` (`pydantic_core==2.50.5`)
-- `pydantic-settings`: `2.16.4`
-- `starlette`: `1.10.0`
-- `anyio`: `4.16.0`
-- `python-dotenv`: `1.2.4`
-- `PyYAML`: `6.0.4`
-- `opentelemetry-api`: `1.46.1`
+### Backend (`backend/requirements.txt` & `backend/requirements-dev.txt`)
+- `Python`: `3.12.5` (`backend/.venv`)
+- `fastapi`: `0.166.0`, `uvicorn`: `0.56.0`, `starlette`: `1.10.0`
+- `SQLAlchemy`: `2.1.10`, `pydantic`: `2.14.4`, `pydantic-settings`: `2.16.4`
+- `anyio`: `4.16.0`, `python-dotenv`: `1.2.4`, `PyYAML`: `6.0.4`, `opentelemetry-api`: `1.46.1`
+- `pytest`: `9.2.0`, `httpx`: `0.29.0`, `httpcore`: `1.0.9`
 
-### Dev / Test (`backend/requirements-dev.txt`)
-- `pytest`: `9.2.0`
-- `httpx`: `0.29.0`
-- `httpcore`: `1.0.9`
+### Frontend (`frontend/package.json`)
+- `Node`: `24`, `npm`: `11`
+- `react` / `react-dom` / `react-is`: `^19.3.1`, `react-router-dom`: `^7.18.7`
+- `recharts`: `^2.15.4`, `lucide-react`: `^1.89.0`
+- `tailwindcss` / `@tailwindcss/vite`: `^4.3.5`, `typescript`: `~7.0.2`, `vite`: `^8.4.0`
+- `vitest`: `^5.1.2`, `@testing-library/react`: `^16.3.3`, `@testing-library/jest-dom`: `^8.0.0`, `@testing-library/user-event`: `^14.6.14`, `jsdom`: `^31.0.1`
 
 ---
 
 ## 6. Important Files
-- `backend/app/main.py` — FastAPI factory, lifespan (`init_db` + `seed_defaults`), CORS, global exception handlers
+- `backend/app/main.py` — FastAPI factory (`create_app(enable_scheduler=True)`), lifespan (`init_db` + `seed_defaults` + `MonitoringScheduler`), CORS, exception handlers
 - `backend/app/core/scope_guard.py` — Server-side allowlist & network range enforcement
-- `backend/app/core/exceptions.py` — Uniform error envelope (`{"error": {"code", "message", "details"}}`)
-- `backend/app/models/__init__.py` — Exports all 10 ORM models
-- `backend/app/services/seed_service.py` — Idempotent RFC 5737 Demo Lab seeder
-- `backend/tests/conftest.py` — Isolated per-test SQLite fixture with clean `.dispose()` teardown
-- `.env.example` — Default safe environment template (`DEMO_MODE=true`)
-- `docs/TEST_PLAN.md` & `docs/TEST_REPORT.md` — Test tracking & verbatim Phase 1 results
+- `backend/app/monitoring/scheduler.py` & `engine.py` — Async scheduler & scope-checked probe orchestration
+- `backend/app/assessment/engine.py` & `risk_rules.py` — Timeout-bounded, rate-limited assessment runner & deterministic rule classification
+- `backend/app/services/report_service.py` — 8-section summary + formula-safe CSV exports
+- `frontend/src/services/api.ts` & `frontend/src/types/api.ts` — Locked `/api/v1` client & TypeScript types
+- `docs/TEST_PLAN.md` & `docs/TEST_REPORT.md` — Master 20-case plan & verbatim verification outputs
 
 ---
 
@@ -82,55 +69,59 @@ NetGuard ใช้โครงสร้าง **9-Layer Modular Monolith** แ�
 ```powershell
 cd C:\Users\thelo\.gemini\antigravity\scratch\NetGuard
 Copy-Item .env.example .env
-# Optional if recreating venv:
-# python -m venv backend\.venv
-# backend\.venv\Scripts\pip install -r backend\requirements-dev.txt
+# Backend venv already provisioned at backend\.venv; to install frontend deps if needed:
+# cd frontend; npm install
 ```
 
 ---
 
 ## 8. Run Instructions
+1. **Start Backend (`127.0.0.1:8000`):**
 ```powershell
 cd C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\backend
 .\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-- OpenAPI Docs: `http://127.0.0.1:8000/docs`
-- Health Check: `http://127.0.0.1:8000/api/v1/health`
-
-Run Phase 1 Tests:
+2. **Start Frontend (`127.0.0.1:5173`, proxies `/api` to `127.0.0.1:8000`):**
+```powershell
+cd C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\frontend
+npm run dev
+```
+3. **Run Automated Tests & Build:**
 ```powershell
 C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\backend\.venv\Scripts\pytest.exe -v C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\backend\tests
+cd C:\Users\thelo\.gemini\antigravity\scratch\NetGuard\frontend
+npx tsc --noEmit; npm run build; npx vitest run
 ```
 
 ---
 
 ## 9. Actual Test Results
-- **Command:** `backend\.venv\Scripts\pytest.exe -v backend\tests`
-- **Outcome:** **13 passed, 0 failed** in `2.47s` (1 `StarletteDeprecationWarning` regarding `httpx` with `starlette.testclient`)
-- **Passed TC IDs:** `TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-16, TC-17` (plus `/health`, `/openapi.json`, `404` missing device, valid scope authorization, and settings/audit filtering)
-- **Pending TC IDs:** `TC-07..TC-15, TC-18..TC-20` (awaiting Phases 2–5)
+- **Backend Pytest:** `34 passed, 1 warning in 8.52s` (`TC-01`–`TC-18` all passing)
+- **Frontend Typecheck / Build:** `npx tsc --noEmit` (0 errors), `npm run build` (`tsc -b && vite build`, built in `773ms`)
+- **Frontend Vitest:** `Test Files 4 passed (4)`, `Tests 5 passed (5)` in `4.58s` (`overview.test.tsx`, `reports.test.tsx`, `alerts.test.tsx`, `devices.test.tsx`)
+- **Pending:** `TC-19` (Live Browser UI + Screenshots) and `TC-20` (Clean Installation Check)
 
 ---
 
 ## 10. Known Bugs & Environment Notes
-- **Known Bugs in Phase 1 APIs:** None observed (`13/13` tests pass).
-- **Host Tooling Note:** External host tools `nmap` and `docker` are not currently installed on this workstation (they require Administrator PowerShell installation due to Windows UAC). `detect_nmap_path()` gracefully reports `nmap_available=false`, and `demo` / planned `tcp_socket` modes operate without `nmap`.
+- **Known Bugs:** None observed across automated backend (`34/34`) and frontend (`5/5`) suites.
+- **Host Tooling Note:** `nmap` and `docker` (Docker Desktop) are still not installed on the local Windows host (awaiting Administrator PowerShell installation due to Windows UAC). NetGuard gracefully detects `nmap_available=false` and operates safely using `demo` or `tcp_socket` fallback engines.
 
 ---
 
 ## 11. Security Limitations
-- **Open Ports $\neq$ Confirmed Exploitable Vulnerabilities:** NetGuard performs defensive visibility and configuration/exposure checks only (no exploitation, no brute-force, no DoS).
-- **Demo Mode Default:** With `DEMO_MODE=true`, NetGuard restricts scope and targets strictly to RFC 5737 (`192.0.2.0/24` etc.) and simulated results.
-- **No Auth / RBAC in MVP Phase 1:** APIs are intended for local loopback (`127.0.0.1`) operator use; multi-user authentication is scoped for Post-MVP.
+- **Open Ports $\neq$ Confirmed Exploitable Vulnerabilities:** All findings are observational exposure indicators, never exploitation proof.
+- **Localhost-Only MVP (`127.0.0.1`):** No multi-user authentication / RBAC in MVP; add authentication + TLS before exposing beyond localhost.
+- **Demo Mode Default (`DEMO_MODE=true`):** Defaults to RFC 5737 (`192.0.2.0/24`) and enforces strict `ScopeGuard` allowlists (`403` on public or unlisted private ranges).
 
 ---
 
 ## 12. Remaining Tasks & Recommended Next Steps
-1. Approve transition to **Phase 2 (Monitoring Engine, Probers, Metrics & Threshold Alerts)**.
-2. Implement `monitoring` repositories, services, async scheduler, `demo`/`icmp`/`tcp` probers, `/api/v1/monitoring/*`, `/api/v1/metrics/*`, and `/api/v1/alerts/*` (monitoring alert trigger + ack/resolve).
-3. Add Phase 2 unit & integration tests covering `TC-07`, `TC-08`, `TC-09`, `TC-13`, and `TC-18`.
+1. Run live full-stack server (`uvicorn` + `vite`), verify all 8 UI pages in desktop and mobile viewports (`TC-19`), and capture portfolio screenshots in `screenshots/`.
+2. Perform clean-installation verification (`TC-20`) and write final root `README.md`.
+3. Update `docs/TEST_PLAN.md`, `docs/TEST_REPORT.md`, and `docs/PROJECT_CHECKLIST.md` to `10 / 10` only after `TC-19` and `TC-20` pass.
 
 ---
 
 ## 13. Current Checklist Score
-- **Portfolio Completion Checklist (`docs/PROJECT_CHECKLIST.md`):** **`0 / 10`** *(kept honestly at `0/10` until all MVP phases, frontend, full 20-case test suite, and screenshots are completed)*.
+- **Portfolio Completion Checklist (`docs/PROJECT_CHECKLIST.md`):** **`0 / 10`** *(kept honestly at `0/10` until Phases 5–6 — live browser E2E `TC-19`, clean-install check `TC-20`, screenshots, and final `README.md` — are completed)*.

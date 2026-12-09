@@ -53,6 +53,10 @@ class MonitoringJob(Base):
             "packet_loss_threshold_pct >= 0 AND packet_loss_threshold_pct <= 100",
             name="ck_monitoring_jobs_loss_threshold",
         ),
+        CheckConstraint(
+            "last_status IN ('idle', 'running', 'completed', 'failed', 'partial')",
+            name="ck_monitoring_jobs_last_status",
+        ),
         Index("ix_monitoring_jobs_active_next_run", "is_active", "next_run_at"),
     )
 
@@ -70,6 +74,8 @@ class MonitoringJob(Base):
     packet_loss_threshold_pct: Mapped[float] = mapped_column(Float, nullable=False, default=5.0)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_status: Mapped[str] = mapped_column(String(20), nullable=False, default="idle")
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
     last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     next_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -91,7 +97,7 @@ class MonitoringResult(Base):
     __tablename__ = "monitoring_results"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('online', 'degraded', 'offline', 'unknown')",
+            "status IN ('online', 'degraded', 'offline', 'monitoring_failed', 'unknown')",
             name="ck_monitoring_results_status",
         ),
         CheckConstraint(
@@ -127,6 +133,7 @@ class MonitoringResult(Base):
     packets_sent: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     packets_received: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     checked_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now, index=True
     )

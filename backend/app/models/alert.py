@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     Float,
@@ -34,11 +35,12 @@ class Alert(Base):
             name="ck_alerts_severity",
         ),
         CheckConstraint(
-            "status IN ('active', 'acknowledged', 'resolved')",
+            "status IN ('new', 'acknowledged', 'resolved')",
             name="ck_alerts_status",
         ),
         Index("ix_alerts_status_severity_created", "status", "severity", "created_at"),
         Index("ix_alerts_device_status", "device_id", "status"),
+        Index("ix_alerts_dedup_status", "dedup_key", "status"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -49,12 +51,21 @@ class Alert(Base):
         ForeignKey("assessments.id", ondelete="SET NULL"), nullable=True, index=True
     )
     alert_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    dedup_key: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
     severity: Mapped[str] = mapped_column(String(20), nullable=False, default="warning")
-    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="new")
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     metric_value: Mapped[float | None] = mapped_column(Float, nullable=True)
     threshold_value: Mapped[float | None] = mapped_column(Float, nullable=True)
+    occurrence_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    first_triggered_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+    last_triggered_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     acknowledged_by: Mapped[str | None] = mapped_column(String(100), nullable=True)
     acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

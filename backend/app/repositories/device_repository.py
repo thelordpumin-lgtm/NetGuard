@@ -64,6 +64,28 @@ def get_device_by_ip(db: Session, ip_address: str) -> Device | None:
     return db.scalar(select(Device).where(Device.ip_address == ip_address))
 
 
+def list_devices_by_ids(db: Session, device_ids: list[int]) -> list[Device]:
+    """Fetch devices matching the given IDs ordered by ID."""
+    if not device_ids:
+        return []
+    return list(
+        db.scalars(select(Device).where(Device.id.in_(device_ids)).order_by(Device.id.asc())).all()
+    )
+
+
+def list_monitored_devices(db: Session, *, is_demo: bool | None = None) -> list[Device]:
+    """Fetch monitored devices optionally filtered by demo flag."""
+    filters = [Device.is_monitored.is_(True)]
+    if is_demo is not None:
+        filters.append(Device.is_demo == is_demo)
+    return list(db.scalars(select(Device).where(*filters).order_by(Device.id.asc())).all())
+
+
+def list_all_devices(db: Session) -> list[Device]:
+    """Fetch all inventory devices ordered by ID."""
+    return list(db.scalars(select(Device).order_by(Device.id.asc())).all())
+
+
 def create_device(db: Session, device: Device) -> Device:
     """Stage a new device record and flush to assign its primary key."""
     db.add(device)
